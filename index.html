@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rastrear Pedido - Mundo Carol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #2ecc71, #3498db);
+            background-size: 300% 100%;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-area h1 {
+            font-size: 28px;
+            font-weight: 900;
+            color: #2c3e50;
+            letter-spacing: -1px;
+        }
+
+        .logo-area h1 span {
+            color: #e74c3c;
+        }
+
+        .logo-area p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .security-badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 8px;
+            border: 1px solid #a5d6a7;
+        }
+
+        .search-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-tab {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .search-tab.active {
+            border-color: #3498db;
+            background: #ebf5fb;
+            color: #2c3e50;
+        }
+
+        .search-tab:hover:not(.active) {
+            border-color: #adb5bd;
+            background: #f1f3f5;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input-group input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+            background: white;
+        }
+
+        .search-input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-input-group input::placeholder {
+            color: #adb5bd;
+        }
+
+        .search-input-group button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .search-input-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3);
+        }
+
+        .search-input-group button:active {
+            transform: translateY(0);
+        }
+
+        .search-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .search-hint span {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .result-area {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-area.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .client-name-result {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .client-name-result small {
+            font-weight: 400;
+            font-size: 14px;
+            color: #7f8c8d;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .phone-display {
+            font-weight: 400;
+            font-size: 13px;
+            color: #7f8c8d;
+            background: #f1f3f5;
+            padding: 2px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 3px;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            min-width: 120px;
+            display: inline-block;
+        }
+
+        .status-production {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .status-production::before {
+            content: '⚙️ ';
+        }
+
+        .status-finalizing {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #17a2b8;
+        }
+
+        .status-finalizing::before {
+            content: '📦 ';
+        }
+
+        .status-route {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .status-route::before {
+            content: '🚚 ';
+        }
+
+        .status-delivered {
+            background: #c8e6c9;
+            color: #1b5e20;
+            border: 2px solid #388e3c;
+        }
+
+        .status-delivered::before {
+            content: '✅ ';
+        }
+
+        .delivery-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .delivery-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .delivery-item .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #6c757d;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .delivery-item .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .delivery-item .value.time {
+            color: #e67e22;
+        }
+
+        .delivery-item .value.date {
+            color: #2980b9;
+        }
+
+        .address-result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 10px 0 15px 0;
+            border-left: 4px solid #3498db;
+        }
+
+        .address-result .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #6c757d;
+            letter-spacing: 0.5px;
+        }
+
+        .address-result .value {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .product-result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 10px 0;
+        }
+
+        .product-result .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #6c757d;
+            letter-spacing: 0.5px;
+        }
+
+        .product-result .value {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 500;
+            margin-top: 2px;
+            line-height: 1.5;
+        }
+
+        .route-deadline {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .route-deadline strong {
+            color: #856404;
+            font-size: 15px;
+        }
+
+        .warning-message {
+            background: #fef9e7;
+            border-left: 5px solid #f39c12;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #7d6608;
+            line-height: 1.6;
+        }
+
+        .warning-message strong {
+            color: #d68910;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .confidence-section {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #81c784;
+        }
+
+        .confidence-section h4 {
+            color: #2e7d32;
+            font-size: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .confidence-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .confidence-section ul li {
+            padding: 6px 0;
+            font-size: 13px;
+            color: #1b5e20;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(46, 125, 50, 0.1);
+        }
+
+        .confidence-section ul li:last-child {
+            border-bottom: none;
+        }
+
+        .confidence-section ul li::before {
+            content: '✅';
+            font-size: 14px;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .no-result .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .no-result h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .no-result p {
+            font-size: 14px;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 12px;
+            color: #adb5bd;
+        }
+
+        .footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .logo-area h1 {
+                font-size: 22px;
+            }
+
+            .search-input-group {
+                flex-direction: column;
+            }
+
+            .search-input-group button {
+                width: 100%;
+            }
+
+            .delivery-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .status-badge {
+                text-align: center;
+            }
+
+            .client-name-result {
+                font-size: 17px;
+            }
+
+            .search-tabs {
+                flex-direction: column;
+            }
+
+            .confidence-section ul li {
+                font-size: 12px;
+            }
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c3cfe2;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8b5c9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-area">
+            <h1>📦 Rastreie seu <span>Pedido</span></h1>
+            <p>Consulte o status da sua entrega em tempo real</p>
+            <div class="security-badge">🔒 Dados protegidos</div>
+        </div>
+
+        <div class="search-box">
+            <div class="search-tabs">
+                <div class="search-tab active" data-tab="phone" onclick="switchTab('phone')">
+                    📱 Telefone
+                </div>
+                <div class="search-tab" data-tab="name" onclick="switchTab('name')">
+                    👤 Nome
+                </div>
+            </div>
+
+            <div class="search-input-group">
+                <input type="text" 
+                       id="searchInput" 
+                       placeholder="Digite o telefone com DDD..." 
+                       onkeyup="if(event.keyCode===13) searchOrder()"
+                       autocomplete="off">
+                <button onclick="searchOrder()">🔍 Buscar</button>
+            </div>
+            <div class="search-hint">
+                <span id="searchHint">Digite o telefone completo com DDD (ex: 11999999999)</span>
+            </div>
+        </div>
+
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner"></div>
+            <p style="color:#6c757d;font-size:14px;">Buscando seu pedido...</p>
+        </div>
+
+        <div class="result-area" id="resultArea">
+            <div class="result-card" id="resultContent"></div>
+        </div>
+
+        <div class="footer">
+            <p>© 2026 Mundo Carol - Todos os direitos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        // Configurações da planilha (mesmas do painel)
+        const SHEET_ID = '1zsIUvR7eHuk3A0rgjnKBv1niPPKTrdF9FW31onlevgA';
+        const API_KEY = 'AIzaSyAtHI0KGE9dWSQIQQtQLS95i3kuLTD0bSM';
+        const RANGE = 'Respostas ao formulário 2!A:BE';
+
+        let allOrders = [];
+        let searchMode = 'phone';
+
+        // Funções auxiliares (mesmas do painel)
+        function getMontadorStatus(eventData) {
+            const colunaU = eventData[20] || '';
+            return { hasMontador: colunaU.trim() !== '', montador: colunaU.trim() };
+        }
+
+        function getEntregadorStatus(eventData) {
+            const colunaH = eventData[7] || '';
+            return { hasEntregador: colunaH.trim() !== '', entregador: colunaH.trim() };
+        }
+
+        function isTodayOrFuture(dateStr) {
+            if (!dateStr) return false;
+            const eventDate = parseDate(dateStr);
+            if (!eventDate) return false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            eventDate.setHours(0, 0, 0, 0);
+            return eventDate.getTime() >= today.getTime();
+        }
+
+        function parseDate(dateStr) {
+            if (!dateStr) return null;
+            dateStr = dateStr.trim();
+            const cleanDateStr = dateStr.split(' - ')[0] || dateStr;
+            const parts = cleanDateStr.split('/');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1;
+                const year = parseInt(parts[2], 10);
+                if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+                const fullYear = year < 100 ? 2000 + year : year;
+                return new Date(fullYear, month, day);
+            }
+            return null;
+        }
+
+        function extractCleanTime(timeStr) {
+            if (!timeStr) return 'Horário não informado';
+            const timeMatch = timeStr.match(/(\d{1,2}:\d{2})\s*às\s*(\d{1,2}:\d{2})/);
+            if (timeMatch) return `${timeMatch[1]} às ${timeMatch[2]}`;
+            const singleTimeMatch = timeStr.match(/\d{1,2}:\d{2}/);
+            if (singleTimeMatch) return singleTimeMatch[0];
+            return timeStr;
+        }
+
+        function getDiaSemana(dataStr) {
+            if (!dataStr) return '';
+            const dateStr = dataStr.split(' - ')[0] || dataStr;
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return '';
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const year = parseInt(parts[2], 10);
+            if (isNaN(day) || isNaN(month) || isNaN(year)) return '';
+            const date = new Date(year, month, day);
+            const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            return dias[date.getDay()];
+        }
+
+        function getOrderNumber(eventData) {
+            const colunaBA = eventData[52] || '';
+            if (colunaBA && colunaBA.trim() !== '') return colunaBA.toString().trim();
+            return '';
+        }
+
+        function maskPhone(phone, showFull = false) {
+            if (!phone) return '';
+            const clean = phone.replace(/\D/g, '');
+            
+            if (!showFull && clean.length >= 4) {
+                // Mostrar apenas os 4 últimos dígitos
+                const last4 = clean.slice(-4);
+                const masked = '*'.repeat(clean.length - 4) + last4;
+                
+                // Formatar com DDD se tiver
+                if (clean.length === 11) {
+                    return `(${clean.substring(0,2)}) *****-${last4}`;
+                }
+                if (clean.length === 10) {
+                    return `(${clean.substring(0,2)}) ****-${last4}`;
+                }
+                return masked;
+            }
+            
+            // Mostrar completo
+            if (clean.length === 11) {
+                return `(${clean.substring(0,2)}) ${clean.substring(2,7)}-${clean.substring(7,11)}`;
+            }
+            if (clean.length === 10) {
+                return `(${clean.substring(0,2)}) ${clean.substring(2,6)}-${clean.substring(6,10)}`;
+            }
+            return phone;
+        }
+
+        function maskAddress(address) {
+            if (!address) return 'Endereço não informado';
+            const words = address.split(' ');
+            if (words.length <= 2) return address;
+            
+            let firstWord = words[0];
+            let lastPart = words[words.length - 1];
+            
+            if (/^\d+$/.test(lastPart) && lastPart.length > 1) {
+                lastPart = lastPart.charAt(0) + '*'.repeat(lastPart.length - 1);
+            }
+            
+            let middle = '';
+            for (let i = 1; i < words.length - 1; i++) {
+                const word = words[i];
+                if (word.length > 3) {
+                    middle += word.charAt(0) + '*'.repeat(word.length - 2) + word.charAt(word.length - 1) + ' ';
+                } else if (word.length === 3) {
+                    middle += word.charAt(0) + '*'.repeat(word.length - 1) + ' ';
+                } else if (word.length === 2) {
+                    middle += word.charAt(0) + '* ';
+                } else {
+                    middle += word + ' ';
+                }
+            }
+            
+            if (middle.trim() === '') {
+                return `${firstWord} ${lastPart}`;
+            }
+            
+            return `${firstWord} ${middle.trim()} ${lastPart}`;
+        }
+
+        function getAddressDisplay(eventData) {
+            const endereco = eventData[10] || '';
+            const bairro = eventData[12] || '';
+            const cidade = eventData[13] || '';
+            const numero = eventData[11] || '';
+            
+            if (!endereco.trim() && !bairro.trim() && !cidade.trim()) {
+                return '📍 Retirada na Loja';
+            }
+            
+            let address = endereco;
+            if (numero) address += `, ${numero}`;
+            if (bairro) address += ` - ${bairro}`;
+            if (cidade) address += `, ${cidade}`;
+            
+            return maskAddress(address);
+        }
+
+        // Buscar dados da planilha
+        async function fetchOrders() {
+            try {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?majorDimension=ROWS&key=${API_KEY}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                
+                allOrders = data.values.slice(1).map((row, index) => ({
+                    data: row,
+                    rowNumber: index + 2,
+                    deliveryDate: row[15] || '',
+                    phone: row[2] || '',
+                    name: row[1] || '',
+                    hasMontador: getMontadorStatus(row).hasMontador,
+                    montador: getMontadorStatus(row).montador,
+                    hasEntregador: getEntregadorStatus(row).hasEntregador,
+                    entregador: getEntregadorStatus(row).entregador,
+                    isFuture: isTodayOrFuture(row[15] || ''),
+                    product: row[3] || ''
+                }));
+                
+                allOrders = allOrders.filter(order => order.isFuture);
+                
+                allOrders.sort((a, b) => {
+                    const dateA = parseDate(a.deliveryDate);
+                    const dateB = parseDate(b.deliveryDate);
+                    if (!dateA && !dateB) return 0;
+                    if (!dateA) return 1;
+                    if (!dateB) return -1;
+                    return dateA.getTime() - dateB.getTime();
+                });
+                
+                console.log(`📦 ${allOrders.length} pedidos carregados (hoje e futuro)`);
+                return true;
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                return false;
+            }
+        }
+
+        function switchTab(mode) {
+            searchMode = mode;
+            document.querySelectorAll('.search-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`.search-tab[data-tab="${mode}"]`).classList.add('active');
+            
+            const input = document.getElementById('searchInput');
+            const hint = document.getElementById('searchHint');
+            
+            if (mode === 'phone') {
+                input.placeholder = 'Digite o telefone com DDD...';
+                input.type = 'text';
+                input.value = input.value.replace(/\D/g, '');
+                hint.innerHTML = 'Digite o telefone completo com DDD (ex: <span>11999999999</span>)';
+            } else {
+                input.placeholder = 'Digite o nome completo...';
+                input.type = 'text';
+                hint.innerHTML = 'Digite o nome completo do comprador (ex: <span>Maria Silva</span>)';
+            }
+            
+            document.getElementById('resultArea').classList.remove('active');
+            document.getElementById('resultContent').innerHTML = '';
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function() {
+            if (searchMode === 'phone') {
+                this.value = this.value.replace(/\D/g, '');
+            }
+        });
+
+        function searchOrder() {
+            const input = document.getElementById('searchInput');
+            const query = input.value.trim();
+            
+            if (!query) {
+                showResult('empty');
+                return;
+            }
+            
+            showLoading(true);
+            
+            let foundOrder = null;
+            
+            if (searchMode === 'phone') {
+                const cleanQuery = query.replace(/\D/g, '');
+                foundOrder = allOrders.find(order => {
+                    const orderPhone = order.phone.replace(/\D/g, '');
+                    return orderPhone.includes(cleanQuery) || cleanQuery.includes(orderPhone);
+                });
+            } else {
+                const cleanQuery = query.toLowerCase().trim();
+                foundOrder = allOrders.find(order => {
+                    const orderName = (order.name || '').toLowerCase().trim();
+                    return orderName.includes(cleanQuery) || cleanQuery.includes(orderName);
+                });
+            }
+            
+            showLoading(false);
+            
+            if (foundOrder) {
+                showResult('success', foundOrder);
+            } else {
+                showResult('notfound', query);
+            }
+        }
+
+        function showLoading(active) {
+            const spinner = document.getElementById('loadingSpinner');
+            const resultArea = document.getElementById('resultArea');
+            
+            if (active) {
+                spinner.classList.add('active');
+                resultArea.classList.remove('active');
+            } else {
+                spinner.classList.remove('active');
+            }
+        }
+
+        function showResult(type, data) {
+            const resultArea = document.getElementById('resultArea');
+            const content = document.getElementById('resultContent');
+            
+            resultArea.classList.remove('active');
+            
+            if (type === 'empty') {
+                content.innerHTML = `
+                    <div class="no-result">
+                        <span class="icon">🔍</span>
+                        <h3>Digite algo para buscar</h3>
+                        <p>Informe seu telefone ou nome para consultar o pedido</p>
+                    </div>
+                `;
+                resultArea.classList.add('active');
+                return;
+            }
+            
+            if (type === 'notfound') {
+                content.innerHTML = `
+                    <div class="no-result">
+                        <span class="icon">😕</span>
+                        <h3>Pedido não encontrado</h3>
+                        <p>Não encontramos nenhum pedido com "${data}"</p>
+                        <p style="font-size:12px;color:#adb5bd;margin-top:10px;">
+                            Verifique se o ${searchMode === 'phone' ? 'telefone' : 'nome'} está correto
+                        </p>
+                        <p style="font-size:12px;color:#adb5bd;margin-top:5px;">
+                            Lembre-se: só é possível consultar pedidos de hoje e futuros
+                        </p>
+                    </div>
+                `;
+                resultArea.classList.add('active');
+                return;
+            }
+            
+            if (type === 'success') {
+                const row = data.data;
+                const hasMontador = data.hasMontador;
+                const hasEntregador = data.hasEntregador;
+                
+                // 🔒 SEGURANÇA: Se pesquisou por NOME, NÃO mostra o telefone completo
+                const showFullPhone = (searchMode === 'phone');
+                const phoneFormatted = maskPhone(data.phone, showFullPhone);
+                
+                const deliveryDate = row[15] || '';
+                const deliveryTime = extractCleanTime(row[16] || row[43] || '');
+                const address = getAddressDisplay(row);
+                const product = row[3] || 'Produto não informado';
+                const diaSemana = getDiaSemana(deliveryDate);
+                const orderNumber = getOrderNumber(row);
+                
+                // Determinar status
+                let statusText = '';
+                let statusClass = '';
+                let routeDeadline = '';
+                let showWarning = false;
+                
+                if (hasEntregador) {
+                    statusText = 'Seu pedido já está em rota!';
+                    statusClass = 'status-route';
+                    const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
+                    const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
+                    routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
+                    showWarning = true;
+                } else if (hasMontador) {
+                    statusText = 'Em finalização, aguardando saída para rota';
+                    statusClass = 'status-finalizing';
+                } else {
+                    statusText = 'Em produção';
+                    statusClass = 'status-production';
+                }
+                
+                // 🔒 Indicador visual de segurança
+                const securityNote = !showFullPhone ? 
+                    `<div style="font-size:11px;color:#6c757d;margin-top:2px;">🔒 Telefone protegido</div>` : '';
+                
+                let html = `
+                    <div class="result-header">
+                        <div>
+                            <div class="client-name-result">
+                                ${data.name || 'Cliente'}
+                                <small>
+                                    ${phoneFormatted}
+                                    ${securityNote}
+                                </small>
+                            </div>
+                        </div>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    
+                    <div class="delivery-info">
+                        <div class="delivery-item">
+                            <span class="label">📅 Data de Entrega</span>
+                            <span class="value date">${deliveryDate} ${diaSemana ? '- ' + diaSemana : ''}</span>
+                        </div>
+                        <div class="delivery-item">
+                            <span class="label">⏰ Horário</span>
+                            <span class="value time">${deliveryTime}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-result">
+                        <div class="label">📦 Produto</div>
+                        <div class="value">${product}</div>
+                        ${orderNumber ? `<div style="font-size:11px;color:#6c757d;margin-top:3px;">Pedido #${orderNumber}</div>` : ''}
+                    </div>
+                    
+                    <div class="address-result">
+                        <div class="label">📍 Endereço de Entrega</div>
+                        <div class="value">${address}</div>
+                    </div>
+                    
+                    ${routeDeadline}
+                    
+                    <div class="confidence-section">
+                        <h4>🌟 Nossos compromissos com você</h4>
+                        <ul>
+                            <li>Entregamos no horário contratado</li>
+                            <li>Em caso de imprevisto, o entregador entra em contato</li>
+                            <li>Atendimento claro e transparente</li>
+                            <li>Qualidade e cuidado com seu pedido</li>
+                        </ul>
+                    </div>
+                    
+                    ${showWarning ? `
+                    <div class="warning-message">
+                        <strong>⚠️ Atenção - Datas Especiais</strong>
+                        Em datas especiais não temos como atualizar o status da entrega como concluída por se tratar de uma alta demanda, então temos muitos entregadores terceirizados que só vão nos notificar após a conclusão de todas as entregas. 
+                        <br><br>
+                        Mas não se preocupe, estamos preparados para atender dentro do seu horário, e em último caso sempre que houver algum imprevisto e nosso entregador identificar que poderá atrasar, ele sempre entrará em contato com o comprador para comunicar. 
+                        <br><br>
+                        <strong>Prezamos pela clareza e bom atendimento sempre!</strong>
+                    </div>
+                    ` : ''}
+                `;
+                
+                content.innerHTML = html;
+                resultArea.classList.add('active');
+                
+                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        async function init() {
+            const success = await fetchOrders();
+            if (!success) {
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="no-result">
+                        <span class="icon">⚠️</span>
+                        <h3>Erro ao carregar dados</h3>
+                        <p>Não foi possível conectar ao sistema. Tente novamente mais tarde.</p>
+                    </div>
+                `;
+                document.getElementById('resultArea').classList.add('active');
+            }
+            
+            setInterval(async () => {
+                await fetchOrders();
+            }, 30000);
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
