@@ -241,17 +241,6 @@
             margin-top: 2px;
         }
 
-        .phone-display {
-            font-weight: 400;
-            font-size: 13px;
-            color: #7f8c8d;
-            background: #f1f3f5;
-            padding: 2px 10px;
-            border-radius: 12px;
-            display: inline-block;
-            margin-top: 3px;
-        }
-
         .status-badge {
             padding: 8px 16px;
             border-radius: 20px;
@@ -317,7 +306,7 @@
         }
 
         .status-expired::before {
-            content: '⏰ ';
+            content: '⚠️ ';
         }
 
         @keyframes pulseRed {
@@ -456,6 +445,23 @@
             color: #1b5e20;
             margin-top: 10px;
             display: block;
+        }
+
+        .completion-message.problema {
+            background: #fce4ec;
+            border-color: #e53935;
+        }
+
+        .completion-message.problema h4 {
+            color: #c62828;
+        }
+
+        .completion-message.problema p {
+            color: #b71c1c;
+        }
+
+        .completion-message.problema .thanks {
+            color: #b71c1c;
         }
 
         .warning-message {
@@ -706,11 +712,6 @@
             return { hasMontador: colunaU.trim() !== '', montador: colunaU.trim() };
         }
 
-        function getEntregadorStatus(eventData) {
-            const colunaH = eventData[7] || '';
-            return { hasEntregador: colunaH.trim() !== '', entregador: colunaH.trim() };
-        }
-
         function isTodayOrFuture(dateStr) {
             if (!dateStr) return false;
             const eventDate = parseDate(dateStr);
@@ -746,7 +747,6 @@
             return timeStr;
         }
 
-        // Nova função: Extrair horário limite (final) do intervalo
         function extractEndTime(timeStr) {
             if (!timeStr) return null;
             const timeMatch = timeStr.match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
@@ -754,7 +754,6 @@
                 const parts = timeMatch[1].split(':');
                 return { hour: parseInt(parts[0]), minute: parseInt(parts[1]) };
             }
-            // Se for horário único, considerar como horário final também
             const singleMatch = timeStr.match(/(\d{1,2}):(\d{2})/);
             if (singleMatch) {
                 return { hour: parseInt(singleMatch[1]), minute: parseInt(singleMatch[2]) };
@@ -768,7 +767,6 @@
             const currentHour = now.getHours();
             const currentMinute = now.getMinutes();
             
-            // Se já passou do horário limite
             if (currentHour > endTimeObj.hour) return true;
             if (currentHour === endTimeObj.hour && currentMinute > endTimeObj.minute) return true;
             
@@ -885,12 +883,10 @@
                     phone: row[2] || '',
                     name: row[1] || '',
                     hasMontador: getMontadorStatus(row).hasMontador,
-                    montador: getMontadorStatus(row).montador,
-                    hasEntregador: getEntregadorStatus(row).hasEntregador,
-                    entregador: getEntregadorStatus(row).entregador,
                     isFuture: isTodayOrFuture(row[15] || ''),
                     product: row[3] || '',
-                    timeStr: row[16] || row[43] || ''
+                    timeStr: row[16] || row[43] || '',
+                    entregador: row[7] || '' // Coluna H
                 }));
                 
                 allOrders = allOrders.filter(order => order.isFuture);
@@ -1030,7 +1026,7 @@
             if (type === 'success') {
                 const row = data.data;
                 const hasMontador = data.hasMontador;
-                const hasEntregador = data.hasEntregador;
+                const entregadorField = data.entregador;
                 
                 const showFullPhone = (searchMode === 'phone');
                 const phoneFormatted = maskPhone(data.phone, showFullPhone);
@@ -1042,27 +1038,104 @@
                 const diaSemana = getDiaSemana(deliveryDate);
                 const orderNumber = getOrderNumber(row);
                 
-                // Verificar se o horário limite já passou
                 const endTime = extractEndTime(data.timeStr);
                 const isExpired = isTimeExpired(endTime);
                 
-                // Determinar status
+                // Analisar o campo entregador
+                const hasEntregador = entregadorField.trim() !== '';
+                
                 let statusText = '';
                 let statusClass = '';
                 let routeDeadline = '';
                 let completionMessage = '';
+                let problemaMessage = '';
                 let showWarning = false;
                 
-                // 🔥 NOVA LÓGICA: Se o horário limite já passou E tem entregador = entrega concluída
-                if (isExpired && hasEntregador) {
+                if (hasEntregador) {
+                    // Verificar se tem separador de confirmação
+                    if (entregadorField.includes(' - ')) {
+                        const parts = entregadorField.split(' - ');
+                        const entregadorNome = parts[0];
+                        const restante = parts.slice(1).join(' - ');
+                        
+                        // Verificar se tem problema
+                        if (restante.includes('(Problema)') || restante.includes('Problema:')) {
+                            // 🔴 PROBLEMA NA ENTREGA
+                            statusText = '⚠️ Problema na Entrega';
+                            statusClass = 'status-expired';
+                            
+                            let problemaLimpo = restante;
+                            problemaLimpo = problemaLimpo.replace(' (Problema)', '');
+                            problemaLimpo = problemaLimpo.replace('Problema: ', '');
+                            
+                            problemaMessage = `
+                                <div class="completion-message problema">
+                                    <span class="icon">⚠️</span>
+                                    <h4>Problema na Entrega</h4>
+                                    <p><strong>Motivo:</strong> ${problemaLimpo}</p>
+                                    <p style="margin-top:10px;"><strong>📋 Status:</strong> Entrega pendente</p>
+                                    <p>Um de nossos funcionários entrará em contato no próximo dia útil para remarcar a entrega.</p>
+                                    <span class="thanks">🙏 Pedimos desculpas pelo inconveniente!</span>
+                                </div>
+                            `;
+                        } else {
+                            // ✅ ENTREGA CONCLUÍDA COM SUCESSO
+                            statusText = '✅ Entrega Concluída';
+                            statusClass = 'status-completed';
+                            
+                            // Extrair quem recebeu e horário
+                            const match = restante.match(/^([^\d]+)\s*(\d{1,2}:\d{2})/);
+                            if (match) {
+                                const quemRecebeu = match[1].trim();
+                                const horario = match[2];
+                                completionMessage = `
+                                    <div class="completion-message">
+                                        <span class="icon">✅</span>
+                                        <h4>Entrega Realizada com Sucesso!</h4>
+                                        <p><strong>👤 Recebido por:</strong> ${quemRecebeu}</p>
+                                        <p><strong>⏰ Horário:</strong> ${horario}</p>
+                                        <span class="thanks">🙏 Obrigado pela preferência!</span>
+                                    </div>
+                                `;
+                            } else {
+                                completionMessage = `
+                                    <div class="completion-message">
+                                        <span class="icon">✅</span>
+                                        <h4>Entrega Realizada com Sucesso!</h4>
+                                        <p>${restante}</p>
+                                        <span class="thanks">🙏 Obrigado pela preferência!</span>
+                                    </div>
+                                `;
+                            }
+                        }
+                    } else {
+                        // 🚚 APENAS ENTREGADOR (ainda não confirmou)
+                        statusText = '🚚 Em Rota';
+                        statusClass = 'status-route';
+                        const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
+                        const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
+                        routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
+                        showWarning = true;
+                    }
+                } else {
+                    // Verificar montador
+                    if (hasMontador) {
+                        statusText = '📦 Em finalização, aguardando saída para rota';
+                        statusClass = 'status-finalizing';
+                    } else {
+                        statusText = '⚙️ Em produção';
+                        statusClass = 'status-production';
+                    }
+                }
+                
+                // Se não tiver entregador E o horário já passou, mostrar mensagem padrão
+                if (!hasEntregador && isExpired) {
                     statusText = '✅ Entrega Concluída';
                     statusClass = 'status-completed';
-                    
-                    // Mensagem de conclusão
                     completionMessage = `
                         <div class="completion-message">
-                            <span class="icon">📋</span>
-                            <h4>✅ Entrega Realizada com Sucesso!</h4>
+                            <span class="icon">✅</span>
+                            <h4>Entrega Realizada com Sucesso!</h4>
                             <p>
                                 Não identificamos nenhuma notificação de imprevisto em sua entrega. 
                                 Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
@@ -1075,20 +1148,6 @@
                             <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
                         </div>
                     `;
-                    
-                } else if (hasEntregador) {
-                    statusText = '🚚 Em Rota';
-                    statusClass = 'status-route';
-                    const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
-                    const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
-                    routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
-                    showWarning = true;
-                } else if (hasMontador) {
-                    statusText = '📦 Em finalização';
-                    statusClass = 'status-finalizing';
-                } else {
-                    statusText = '⚙️ Em produção';
-                    statusClass = 'status-production';
                 }
                 
                 const securityNote = !showFullPhone ? 
@@ -1131,8 +1190,8 @@
                     </div>
                     
                     ${routeDeadline}
-                    
                     ${completionMessage}
+                    ${problemaMessage}
                     
                     <div class="confidence-section">
                         <h4>🌟 Nossos compromissos com você</h4>
@@ -1176,10 +1235,8 @@
                 document.getElementById('resultArea').classList.add('active');
             }
             
-            // Atualizar a cada 30 segundos
             setInterval(async () => {
                 await fetchOrders();
-                // Se tiver resultado visível, atualizar
                 if (document.getElementById('resultArea').classList.contains('active')) {
                     const input = document.getElementById('searchInput');
                     if (input.value.trim()) {
