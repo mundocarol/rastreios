@@ -738,33 +738,34 @@
 
         // Login
         function fazerLogin() {
-    const nome = document.getElementById('entregadorSelect').value;
-    const senha = document.getElementById('senhaInput').value;
+            const nome = document.getElementById('entregadorSelect').value;
+            const senha = document.getElementById('senhaInput').value;
 
-    if (!nome) {
-        showNotification('❌ Selecione um entregador!', 'error');
-        return;
-    }
+            if (!nome) {
+                showNotification('❌ Selecione um entregador!', 'error');
+                return;
+            }
 
-    if (!senha) {
-        showNotification('❌ Digite sua senha!', 'error');
-        return;
-    }
+            if (!senha) {
+                showNotification('❌ Digite sua senha!', 'error');
+                return;
+            }
 
-    // 🔥 Comparação NORMALIZADA
-    const nomeNormalizado = nome.toLowerCase().trim();
-    const senhaCorreta = ENTREGADORES[nomeNormalizado];
-
-    if (senhaCorreta && senhaCorreta === senha) {
-        isLoggedIn = true;
-        entregadorAtual = nome; // Mantém o nome original
-        localStorage.setItem('entregadorLogado', nome);
-        // ... resto do código
-    } else {
-        document.getElementById('loginError').style.display = 'block';
-        showNotification('❌ Senha incorreta!', 'error');
-    }
-}
+            if (ENTREGADORES[nome] === senha) {
+                isLoggedIn = true;
+                entregadorAtual = nome;
+                localStorage.setItem('entregadorLogado', nome);
+                document.getElementById('loginArea').classList.add('hidden');
+                document.getElementById('entregadorArea').classList.remove('hidden');
+                document.getElementById('entregadorNome').textContent = `👤 ${nome}`;
+                document.getElementById('loginError').style.display = 'none';
+                showNotification(`✅ Bem-vindo, ${nome}!`, 'success');
+                carregarPedidos();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                showNotification('❌ Senha incorreta!', 'error');
+            }
+        }
 
         // Logout
         function logout() {
@@ -780,36 +781,20 @@
         }
 
         // Carregar pedidos do entregador
-        function carregarPedidos() {
-    showLoading(true);
-    await fetchOrders();
-    
-    // 🔥 Comparação NORMALIZADA
-    const nomeEntregadorNormalizado = entregadorAtual.toLowerCase().trim();
-    
-    const meusPedidos = allOrders.filter(order => {
-        // Extrair o nome do entregador do campo (Coluna H)
-        const entregadorNoCampo = order.entregador.split(' - ')[0].trim();
-        const entregadorNoCampoNormalizado = entregadorNoCampo.toLowerCase().trim();
-        
-        // Comparar ignorando maiúsculas/minúsculas e acentos
-        return normalizarTexto(entregadorNoCampoNormalizado) === normalizarTexto(nomeEntregadorNormalizado);
-    });
+        async function carregarPedidos() {
+            showLoading(true);
+            await fetchOrders();
+            
+            // Filtrar pedidos do entregador atual
+            const meusPedidos = allOrders.filter(order => {
+                const entregadorAtualNoCampo = order.entregador.split(' - ')[0].trim();
+                return entregadorAtualNoCampo === entregadorAtual;
+            });
 
-    console.log(`📦 ${meusPedidos.length} pedidos para ${entregadorAtual}`);
-    renderizarPedidos(meusPedidos);
-    showLoading(false);
-}
-
-
-function normalizarTexto(texto) {
-    if (!texto) return '';
-    return texto
-        .toLowerCase()
-        .trim()
-        .normalize('NFD') // Decompor caracteres acentuados
-        .replace(/[\u0300-\u036f]/g, ''); // Remover acentos
-}
+            console.log(`📦 ${meusPedidos.length} pedidos para ${entregadorAtual}`);
+            renderizarPedidos(meusPedidos);
+            showLoading(false);
+        }
 
         // Renderizar pedidos
         function renderizarPedidos(pedidos) {
