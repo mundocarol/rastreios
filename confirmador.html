@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmador Entregas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #2ecc71, #3498db);
+            background-size: 300% 100%;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-area h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: #2c3e50;
+        }
+
+        .logo-area h1 span {
+            color: #e74c3c;
+        }
+
+        .logo-area p {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .user-info {
+            background: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border: 1px solid #a5d6a7;
+        }
+
+        .user-info .user-name {
+            font-weight: 700;
+            color: #2e7d32;
+            font-size: 16px;
+        }
+
+        .user-info .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .user-info .logout-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .login-area {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .login-area .login-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .login-area .login-sub {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .login-area select {
+            padding: 14px 18px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Roboto', sans-serif;
+            width: 100%;
+            max-width: 300px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        .login-area select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .login-area input {
+            padding: 14px 18px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Roboto', sans-serif;
+            width: 100%;
+            max-width: 300px;
+            transition: all 0.3s ease;
+            text-align: center;
+            letter-spacing: 4px;
+        }
+
+        .login-area input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .login-area button {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .login-area button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3);
+        }
+
+        .login-error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .search-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+            background: white;
+        }
+
+        .search-input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-input-group input::placeholder {
+            color: #adb5bd;
+        }
+
+        .search-input-group button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .search-input-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3);
+        }
+
+        .search-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .orders-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .order-item {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+
+        .order-item:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border-color: #3498db;
+        }
+
+        .order-item.completed {
+            background: #f1f8e9;
+            border-color: #66bb6a;
+            opacity: 0.85;
+        }
+
+        .order-item.completed .order-actions {
+            display: none;
+        }
+
+        .order-item.completed .completed-badge {
+            display: inline-block;
+        }
+
+        .completed-badge {
+            display: none;
+            background: #4caf50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .order-client {
+            font-weight: 700;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+
+        .order-client small {
+            font-weight: 400;
+            font-size: 13px;
+            color: #7f8c8d;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 15px;
+            font-size: 13px;
+            color: #555;
+            margin: 8px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .order-details .label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .order-details .value {
+            font-weight: 500;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .order-actions .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .order-actions .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+
+        .order-actions .form-group input,
+        .order-actions .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: 'Roboto', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .order-actions .form-group input:focus,
+        .order-actions .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .order-actions .form-group textarea {
+            resize: vertical;
+            min-height: 50px;
+            max-height: 80px;
+        }
+
+        .btn-confirm {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            align-self: flex-end;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 30px 20px;
+            color: #6c757d;
+        }
+
+        .no-orders .icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            max-width: 350px;
+            animation: slideInRight 0.3s ease;
+            font-weight: 500;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 12px;
+            color: #adb5bd;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .search-input-group {
+                flex-direction: column;
+            }
+
+            .search-input-group button {
+                width: 100%;
+            }
+
+            .order-details {
+                grid-template-columns: 1fr;
+            }
+
+            .order-actions {
+                flex-direction: column;
+            }
+
+            .order-actions .form-group {
+                min-width: auto;
+            }
+
+            .btn-confirm {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-area">
+            <h1>🚚 <span>Confirmador</span> Entregas</h1>
+            <p>Gerencie e confirme as entregas dos seus pedidos</p>
+        </div>
+
+        <!-- Área de Login -->
+        <div id="loginArea" class="login-area">
+            <div class="login-title">🔐 Acesso Restrito</div>
+            <div class="login-sub">Selecione seu nome e digite sua senha</div>
+            <select id="entregadorSelect">
+                <option value="">Selecione um entregador...</option>
+                <option value="Hugo">Hugo</option>
+                <option value="Carol">Carol</option>
+                <option value="Herley">Herley</option>
+                <option value="Taylor">Taylor</option>
+                <option value="Royler">Royler</option>
+            </select>
+            <br>
+            <input type="password" id="senhaInput" placeholder="Digite sua senha" maxlength="4" onkeyup="if(event.keyCode===13) fazerLogin()">
+            <br>
+            <button onclick="fazerLogin()">🔓 Entrar</button>
+            <div class="login-error" id="loginError">❌ Senha incorreta! Tente novamente.</div>
+        </div>
+
+        <!-- Área do Entregador (Logado) -->
+        <div id="entregadorArea" class="hidden">
+            <div class="user-info">
+                <span class="user-name" id="entregadorNome">👤 Nome</span>
+                <button class="logout-btn" onclick="logout()">🚪 Sair</button>
+            </div>
+
+            <div class="search-box">
+                <div class="search-input-group">
+                    <input type="text" 
+                           id="searchInput" 
+                           placeholder="Buscar por nome ou 4 últimos dígitos do celular..." 
+                           oninput="filtrarPedidos()"
+                           autocomplete="off">
+                    <button onclick="filtrarPedidos()">🔍 Buscar</button>
+                </div>
+                <div class="search-hint">
+                    Digite o nome do cliente ou os 4 últimos números do celular
+                </div>
+            </div>
+
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p style="color:#6c757d;font-size:14px;">Carregando pedidos...</p>
+            </div>
+
+            <div id="ordersContainer">
+                <div class="orders-list" id="ordersList"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2026 Mundo Carol - Confirmador de Entregas</p>
+        </div>
+    </div>
+
+    <!-- Notificação -->
+    <div class="status-notification" id="statusNotification"></div>
+
+    <script>
+        // Configurações
+        const SHEET_ID = '1zsIUvR7eHuk3A0rgjnKBv1niPPKTrdF9FW31onlevgA';
+        const API_KEY = 'AIzaSyAtHI0KGE9dWSQIQQtQLS95i3kuLTD0bSM';
+        const RANGE = 'Respostas ao formulário 2!A:BE';
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby4KR-tUMGiO8r6W5g2YTuqsOAAhP7SFqv4UznPAC8JJx9dQlQ9gzpB0pq3hpnxE-Qt/exec';
+
+        // Credenciais dos entregadores
+        const ENTREGADORES = {
+            'Hugo': '1234',
+            'Carol': '4567',
+            'Herley': '7890',
+            'Taylor': '9876',
+            'Royler': '8520'
+        };
+
+        let allOrders = [];
+        let entregadorAtual = '';
+        let isLoggedIn = false;
+
+        // Funções auxiliares
+        function parseDate(dateStr) {
+            if (!dateStr) return null;
+            dateStr = dateStr.trim();
+            const cleanDateStr = dateStr.split(' - ')[0] || dateStr;
+            const parts = cleanDateStr.split('/');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1;
+                const year = parseInt(parts[2], 10);
+                if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+                const fullYear = year < 100 ? 2000 + year : year;
+                return new Date(fullYear, month, day);
+            }
+            return null;
+        }
+
+        function isTodayOrFuture(dateStr) {
+            if (!dateStr) return false;
+            const eventDate = parseDate(dateStr);
+            if (!eventDate) return false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            eventDate.setHours(0, 0, 0, 0);
+            return eventDate.getTime() >= today.getTime();
+        }
+
+        function getDiaSemana(dataStr) {
+            if (!dataStr) return '';
+            const dateStr = dataStr.split(' - ')[0] || dataStr;
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return '';
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const year = parseInt(parts[2], 10);
+            if (isNaN(day) || isNaN(month) || isNaN(year)) return '';
+            const date = new Date(year, month, day);
+            const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            return dias[date.getDay()];
+        }
+
+        function extractCleanTime(timeStr) {
+            if (!timeStr) return 'Horário não informado';
+            const timeMatch = timeStr.match(/(\d{1,2}:\d{2})\s*às\s*(\d{1,2}:\d{2})/);
+            if (timeMatch) return `${timeMatch[1]} às ${timeMatch[2]}`;
+            const singleTimeMatch = timeStr.match(/\d{1,2}:\d{2}/);
+            if (singleTimeMatch) return singleTimeMatch[0];
+            return timeStr;
+        }
+
+        function maskPhone(phone) {
+            if (!phone) return '';
+            const clean = phone.replace(/\D/g, '');
+            if (clean.length === 11) {
+                return `(${clean.substring(0,2)}) ${clean.substring(2,7)}-${clean.substring(7,11)}`;
+            }
+            if (clean.length === 10) {
+                return `(${clean.substring(0,2)}) ${clean.substring(2,6)}-${clean.substring(6,10)}`;
+            }
+            return phone;
+        }
+
+        // Função principal: Buscar pedidos
+        async function fetchOrders() {
+            try {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?majorDimension=ROWS&key=${API_KEY}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                allOrders = data.values.slice(1).map((row, index) => ({
+                    data: row,
+                    rowNumber: index + 2,
+                    deliveryDate: row[15] || '',
+                    phone: row[2] || '',
+                    name: row[1] || '',
+                    entregador: row[7] || '', // Coluna H
+                    product: row[3] || '',
+                    timeStr: row[16] || row[43] || '',
+                    isFuture: isTodayOrFuture(row[15] || '')
+                }));
+
+                // Filtrar apenas pedidos de hoje e futuro
+                allOrders = allOrders.filter(order => order.isFuture);
+
+                console.log(`📦 ${allOrders.length} pedidos carregados`);
+                return true;
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                return false;
+            }
+        }
+
+        // Salvar na planilha
+        async function saveToSpreadsheet(payload) {
+            try {
+                const formData = new FormData();
+                formData.append('senha', '562938');
+                Object.keys(payload).forEach(key => {
+                    if (payload[key] !== null && payload[key] !== undefined) {
+                        if (typeof payload[key] === 'object') {
+                            formData.append(key, JSON.stringify(payload[key]));
+                        } else {
+                            formData.append(key, payload[key]);
+                        }
+                    }
+                });
+
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                });
+
+                return { success: true, message: 'Dados salvos com sucesso!' };
+            } catch (error) {
+                console.error('Erro na requisição:', error);
+                return { success: false, message: 'Erro de conexão: ' + error.message };
+            }
+        }
+
+        // Login
+        function fazerLogin() {
+    const nome = document.getElementById('entregadorSelect').value;
+    const senha = document.getElementById('senhaInput').value;
+
+    if (!nome) {
+        showNotification('❌ Selecione um entregador!', 'error');
+        return;
+    }
+
+    if (!senha) {
+        showNotification('❌ Digite sua senha!', 'error');
+        return;
+    }
+
+    // 🔥 Comparação NORMALIZADA
+    const nomeNormalizado = nome.toLowerCase().trim();
+    const senhaCorreta = ENTREGADORES[nomeNormalizado];
+
+    if (senhaCorreta && senhaCorreta === senha) {
+        isLoggedIn = true;
+        entregadorAtual = nome; // Mantém o nome original
+        localStorage.setItem('entregadorLogado', nome);
+        // ... resto do código
+    } else {
+        document.getElementById('loginError').style.display = 'block';
+        showNotification('❌ Senha incorreta!', 'error');
+    }
+}
+
+        // Logout
+        function logout() {
+            isLoggedIn = false;
+            entregadorAtual = '';
+            localStorage.removeItem('entregadorLogado');
+            document.getElementById('entregadorArea').classList.add('hidden');
+            document.getElementById('loginArea').classList.remove('hidden');
+            document.getElementById('senhaInput').value = '';
+            document.getElementById('entregadorSelect').value = '';
+            document.getElementById('ordersList').innerHTML = '';
+            showNotification('🔓 Logout realizado', 'info');
+        }
+
+        // Carregar pedidos do entregador
+        function carregarPedidos() {
+    showLoading(true);
+    await fetchOrders();
+    
+    // 🔥 Comparação NORMALIZADA
+    const nomeEntregadorNormalizado = entregadorAtual.toLowerCase().trim();
+    
+    const meusPedidos = allOrders.filter(order => {
+        // Extrair o nome do entregador do campo (Coluna H)
+        const entregadorNoCampo = order.entregador.split(' - ')[0].trim();
+        const entregadorNoCampoNormalizado = entregadorNoCampo.toLowerCase().trim();
+        
+        // Comparar ignorando maiúsculas/minúsculas e acentos
+        return normalizarTexto(entregadorNoCampoNormalizado) === normalizarTexto(nomeEntregadorNormalizado);
+    });
+
+    console.log(`📦 ${meusPedidos.length} pedidos para ${entregadorAtual}`);
+    renderizarPedidos(meusPedidos);
+    showLoading(false);
+}
+
+
+function normalizarTexto(texto) {
+    if (!texto) return '';
+    return texto
+        .toLowerCase()
+        .trim()
+        .normalize('NFD') // Decompor caracteres acentuados
+        .replace(/[\u0300-\u036f]/g, ''); // Remover acentos
+}
+
+        // Renderizar pedidos
+        function renderizarPedidos(pedidos) {
+            const container = document.getElementById('ordersList');
+            
+            if (pedidos.length === 0) {
+                container.innerHTML = `
+                    <div class="no-orders">
+                        <span class="icon">📭</span>
+                        <h3>Nenhum pedido encontrado</h3>
+                        <p>Você não tem pedidos para entregar hoje</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            pedidos.forEach(order => {
+                const isCompleted = order.entregador.includes(' - ');
+                const phoneFormatted = maskPhone(order.phone);
+                const deliveryTime = extractCleanTime(order.timeStr);
+                const diaSemana = getDiaSemana(order.deliveryDate);
+                
+                // Extrair informações se já foi concluído
+                let statusInfo = '';
+                if (isCompleted) {
+                    const parts = order.entregador.split(' - ');
+                    if (parts.length >= 2) {
+                        const restante = parts.slice(1).join(' - ');
+                        if (restante.includes('(Problema)')) {
+                            statusInfo = `⚠️ ${restante.replace(' (Problema)', '')}`;
+                        } else {
+                            statusInfo = `✅ ${restante}`;
+                        }
+                    }
+                }
+
+                html += `
+                    <div class="order-item ${isCompleted ? 'completed' : ''}">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-client">
+                                    ${order.name || 'Cliente'}
+                                    <small>${phoneFormatted}</small>
+                                </div>
+                            </div>
+                            ${isCompleted ? `<span class="completed-badge">✅ Concluído</span>` : ''}
+                        </div>
+
+                        <div class="order-details">
+                            <div>
+                                <div class="label">📅 Data</div>
+                                <div class="value">${order.deliveryDate} ${diaSemana ? '- ' + diaSemana : ''}</div>
+                            </div>
+                            <div>
+                                <div class="label">⏰ Horário</div>
+                                <div class="value">${deliveryTime}</div>
+                            </div>
+                            <div style="grid-column: 1/-1;">
+                                <div class="label">📦 Produto</div>
+                                <div class="value">${order.product}</div>
+                            </div>
+                            ${isCompleted ? `
+                            <div style="grid-column: 1/-1;">
+                                <div class="label">📋 Status</div>
+                                <div class="value">${statusInfo}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        ${!isCompleted ? `
+                        <div class="order-actions" data-row="${order.rowNumber}">
+                            <div class="form-group">
+                                <label>👤 Quem recebeu? *</label>
+                                <input type="text" class="recebedor-input" placeholder="Digite o nome de quem recebeu" required>
+                            </div>
+                            <div class="form-group">
+                                <label>⚠️ Problema na entrega? (opcional)</label>
+                                <textarea class="problema-input" placeholder="Descreva o problema..."></textarea>
+                            </div>
+                            <button class="btn-confirm" onclick="confirmarEntrega(this)">✅ Confirmar Entrega</button>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Filtrar pedidos
+        function filtrarPedidos() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const container = document.getElementById('ordersList');
+            
+            if (!query) {
+                carregarPedidos();
+                return;
+            }
+
+            // Filtrar pedidos do entregador atual
+            const meusPedidos = allOrders.filter(order => {
+                const entregadorAtualNoCampo = order.entregador.split(' - ')[0].trim();
+                return entregadorAtualNoCampo === entregadorAtual;
+            });
+
+            let filtrados = meusPedidos.filter(order => {
+                const nome = (order.name || '').toLowerCase();
+                const telefone = order.phone.replace(/\D/g, '');
+                const ultimos4 = telefone.slice(-4);
+                
+                // Buscar por nome OU pelos 4 últimos dígitos
+                return nome.includes(query) || ultimos4 === query || telefone.includes(query);
+            });
+
+            renderizarPedidos(filtrados);
+            
+            if (filtrados.length === 0) {
+                document.getElementById('ordersList').innerHTML = `
+                    <div class="no-orders">
+                        <span class="icon">🔍</span>
+                        <h3>Nenhum pedido encontrado</h3>
+                        <p>Tente buscar por outro nome ou número</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Confirmar entrega
+        async function confirmarEntrega(button) {
+            const orderItem = button.closest('.order-item');
+            const orderActions = button.closest('.order-actions');
+            const rowNumber = parseInt(orderActions.dataset.row);
+            
+            const recebedorInput = orderActions.querySelector('.recebedor-input');
+            const problemaInput = orderActions.querySelector('.problema-input');
+            
+            const recebedor = recebedorInput.value.trim();
+            const problema = problemaInput.value.trim();
+            
+            // Validar: Quem recebeu é obrigatório
+            if (!recebedor) {
+                showNotification('❌ Digite o nome de quem recebeu o pedido!', 'error');
+                recebedorInput.focus();
+                return;
+            }
+
+            // Validar: Nome não pode ter caracteres especiais (para evitar problemas na planilha)
+            const nomeLimpo = recebedor.replace(/[^a-zA-ZÀ-ÿ\s]/g, '').trim();
+            if (nomeLimpo !== recebedor) {
+                showNotification('❌ Use apenas letras no nome de quem recebeu!', 'error');
+                recebedorInput.value = nomeLimpo;
+                return;
+            }
+
+            // Obter o pedido
+            const order = allOrders.find(o => o.rowNumber === rowNumber);
+            if (!order) {
+                showNotification('❌ Pedido não encontrado!', 'error');
+                return;
+            }
+
+            // Obter horário atual (fuso horário São Paulo)
+            const now = new Date();
+            const hora = String(now.getHours()).padStart(2, '0');
+            const minuto = String(now.getMinutes()).padStart(2, '0');
+            const horario = `${hora}:${minuto}`;
+
+            // Montar o novo valor para a Coluna H
+            let novoValor = `${entregadorAtual} - ${recebedor} ${horario}`;
+            
+            // Se tiver problema, adicionar no final
+            if (problema) {
+                // Limpar caracteres problemáticos da planilha
+                const problemaLimpo = problema.replace(/[^a-zA-ZÀ-ÿ0-9\s,.;:!?]/g, '').trim();
+                if (problemaLimpo) {
+                    novoValor += ` (Problema: ${problemaLimpo})`;
+                }
+            }
+
+            // Confirmar com o usuário
+            let mensagem = `Confirmar entrega para ${order.name || 'cliente'}?\n\n`;
+            mensagem += `👤 Quem recebeu: ${recebedor}\n`;
+            mensagem += `⏰ Horário: ${horario}\n`;
+            if (problema) mensagem += `⚠️ Problema: ${problema}\n\n`;
+            mensagem += `O campo será atualizado para:\n"${novoValor}"`;
+
+            if (!confirm(mensagem)) return;
+
+            showLoading(true);
+
+            // Preparar payload
+            const payload = {
+                senha: '562938',
+                linha: rowNumber,
+                tipo: 'entregador',
+                entregador: novoValor
+            };
+
+            console.log('📤 Salvando entrega:', payload);
+
+            const result = await saveToSpreadsheet(payload);
+
+            if (result.success) {
+                showNotification('✅ Entrega confirmada com sucesso!', 'success');
+                // Recarregar pedidos
+                setTimeout(() => carregarPedidos(), 1000);
+            } else {
+                showNotification('❌ ' + result.message, 'error');
+            }
+
+            showLoading(false);
+        }
+
+        // Mostrar notificação
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('statusNotification');
+            notification.className = 'status-notification';
+            notification.classList.add(`status-${type}`);
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 4000);
+        }
+
+        // Mostrar loading
+        function showLoading(active) {
+            const spinner = document.getElementById('loadingSpinner');
+            if (active) {
+                spinner.classList.add('active');
+            } else {
+                spinner.classList.remove('active');
+            }
+        }
+
+        // Verificar login salvo
+        function checkSavedLogin() {
+            const saved = localStorage.getItem('entregadorLogado');
+            if (saved && ENTREGADORES[saved]) {
+                entregadorAtual = saved;
+                isLoggedIn = true;
+                document.getElementById('entregadorSelect').value = saved;
+                document.getElementById('loginArea').classList.add('hidden');
+                document.getElementById('entregadorArea').classList.remove('hidden');
+                document.getElementById('entregadorNome').textContent = `👤 ${saved}`;
+                carregarPedidos();
+            }
+        }
+
+        // Inicializar
+        async function init() {
+            checkSavedLogin();
+            
+            // Permitir Enter no campo de senha
+            document.getElementById('senhaInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') fazerLogin();
+            });
+
+            // Atualizar a cada 30 segundos
+            setInterval(() => {
+                if (isLoggedIn) {
+                    carregarPedidos();
+                }
+            }, 30000);
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
