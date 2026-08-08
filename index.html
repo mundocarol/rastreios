@@ -292,14 +292,38 @@
             content: '🚚 ';
         }
 
-        .status-delivered {
+        .status-completed {
             background: #c8e6c9;
             color: #1b5e20;
             border: 2px solid #388e3c;
+            animation: pulseGreen 2s infinite;
         }
 
-        .status-delivered::before {
+        .status-completed::before {
             content: '✅ ';
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 125, 50, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+        }
+
+        .status-expired {
+            background: #fce4ec;
+            color: #c62828;
+            border: 2px solid #e53935;
+            animation: pulseRed 2s infinite;
+        }
+
+        .status-expired::before {
+            content: '⏰ ';
+        }
+
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(229, 57, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
         }
 
         .delivery-info {
@@ -398,6 +422,40 @@
         .route-deadline strong {
             color: #856404;
             font-size: 15px;
+        }
+
+        .completion-message {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 2px solid #66bb6a;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .completion-message .icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .completion-message h4 {
+            color: #2e7d32;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .completion-message p {
+            color: #1b5e20;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .completion-message .thanks {
+            font-weight: 700;
+            color: #1b5e20;
+            margin-top: 10px;
+            display: block;
         }
 
         .warning-message {
@@ -568,7 +626,6 @@
             }
         }
 
-        /* Scrollbar personalizada */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -635,7 +692,7 @@
     </div>
 
     <script>
-        // Configurações da planilha (mesmas do painel)
+        // Configurações da planilha
         const SHEET_ID = '1zsIUvR7eHuk3A0rgjnKBv1niPPKTrdF9FW31onlevgA';
         const API_KEY = 'AIzaSyAtHI0KGE9dWSQIQQtQLS95i3kuLTD0bSM';
         const RANGE = 'Respostas ao formulário 2!A:BE';
@@ -643,7 +700,7 @@
         let allOrders = [];
         let searchMode = 'phone';
 
-        // Funções auxiliares (mesmas do painel)
+        // Funções auxiliares
         function getMontadorStatus(eventData) {
             const colunaU = eventData[20] || '';
             return { hasMontador: colunaU.trim() !== '', montador: colunaU.trim() };
@@ -689,6 +746,35 @@
             return timeStr;
         }
 
+        // Nova função: Extrair horário limite (final) do intervalo
+        function extractEndTime(timeStr) {
+            if (!timeStr) return null;
+            const timeMatch = timeStr.match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
+            if (timeMatch) {
+                const parts = timeMatch[1].split(':');
+                return { hour: parseInt(parts[0]), minute: parseInt(parts[1]) };
+            }
+            // Se for horário único, considerar como horário final também
+            const singleMatch = timeStr.match(/(\d{1,2}):(\d{2})/);
+            if (singleMatch) {
+                return { hour: parseInt(singleMatch[1]), minute: parseInt(singleMatch[2]) };
+            }
+            return null;
+        }
+
+        function isTimeExpired(endTimeObj) {
+            if (!endTimeObj) return false;
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            
+            // Se já passou do horário limite
+            if (currentHour > endTimeObj.hour) return true;
+            if (currentHour === endTimeObj.hour && currentMinute > endTimeObj.minute) return true;
+            
+            return false;
+        }
+
         function getDiaSemana(dataStr) {
             if (!dataStr) return '';
             const dateStr = dataStr.split(' - ')[0] || dataStr;
@@ -714,21 +800,16 @@
             const clean = phone.replace(/\D/g, '');
             
             if (!showFull && clean.length >= 4) {
-                // Mostrar apenas os 4 últimos dígitos
                 const last4 = clean.slice(-4);
-                const masked = '*'.repeat(clean.length - 4) + last4;
-                
-                // Formatar com DDD se tiver
                 if (clean.length === 11) {
                     return `(${clean.substring(0,2)}) *****-${last4}`;
                 }
                 if (clean.length === 10) {
                     return `(${clean.substring(0,2)}) ****-${last4}`;
                 }
-                return masked;
+                return '*'.repeat(clean.length - 4) + last4;
             }
             
-            // Mostrar completo
             if (clean.length === 11) {
                 return `(${clean.substring(0,2)}) ${clean.substring(2,7)}-${clean.substring(7,11)}`;
             }
@@ -808,7 +889,8 @@
                     hasEntregador: getEntregadorStatus(row).hasEntregador,
                     entregador: getEntregadorStatus(row).entregador,
                     isFuture: isTodayOrFuture(row[15] || ''),
-                    product: row[3] || ''
+                    product: row[3] || '',
+                    timeStr: row[16] || row[43] || ''
                 }));
                 
                 allOrders = allOrders.filter(order => order.isFuture);
@@ -950,39 +1032,65 @@
                 const hasMontador = data.hasMontador;
                 const hasEntregador = data.hasEntregador;
                 
-                // 🔒 SEGURANÇA: Se pesquisou por NOME, NÃO mostra o telefone completo
                 const showFullPhone = (searchMode === 'phone');
                 const phoneFormatted = maskPhone(data.phone, showFullPhone);
                 
                 const deliveryDate = row[15] || '';
-                const deliveryTime = extractCleanTime(row[16] || row[43] || '');
+                const deliveryTime = extractCleanTime(data.timeStr);
                 const address = getAddressDisplay(row);
                 const product = row[3] || 'Produto não informado';
                 const diaSemana = getDiaSemana(deliveryDate);
                 const orderNumber = getOrderNumber(row);
                 
+                // Verificar se o horário limite já passou
+                const endTime = extractEndTime(data.timeStr);
+                const isExpired = isTimeExpired(endTime);
+                
                 // Determinar status
                 let statusText = '';
                 let statusClass = '';
                 let routeDeadline = '';
+                let completionMessage = '';
                 let showWarning = false;
                 
-                if (hasEntregador) {
-                    statusText = 'Seu pedido já está em rota!';
+                // 🔥 NOVA LÓGICA: Se o horário limite já passou E tem entregador = entrega concluída
+                if (isExpired && hasEntregador) {
+                    statusText = '✅ Entrega Concluída';
+                    statusClass = 'status-completed';
+                    
+                    // Mensagem de conclusão
+                    completionMessage = `
+                        <div class="completion-message">
+                            <span class="icon">📋</span>
+                            <h4>✅ Entrega Realizada com Sucesso!</h4>
+                            <p>
+                                Não identificamos nenhuma notificação de imprevisto em sua entrega. 
+                                Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
+                            </p>
+                            <p style="margin-top:10px;">
+                                Para saber quem recebeu e o horário específico que foi entregue, 
+                                nossos operadores estarão disponíveis no próximo dia útil em horário comercial 
+                                para lhe fornecer todos os detalhes.
+                            </p>
+                            <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
+                        </div>
+                    `;
+                    
+                } else if (hasEntregador) {
+                    statusText = '🚚 Em Rota';
                     statusClass = 'status-route';
                     const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
                     const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
                     routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
                     showWarning = true;
                 } else if (hasMontador) {
-                    statusText = 'Em finalização, aguardando saída para rota';
+                    statusText = '📦 Em finalização';
                     statusClass = 'status-finalizing';
                 } else {
-                    statusText = 'Em produção';
+                    statusText = '⚙️ Em produção';
                     statusClass = 'status-production';
                 }
                 
-                // 🔒 Indicador visual de segurança
                 const securityNote = !showFullPhone ? 
                     `<div style="font-size:11px;color:#6c757d;margin-top:2px;">🔒 Telefone protegido</div>` : '';
                 
@@ -1023,6 +1131,8 @@
                     </div>
                     
                     ${routeDeadline}
+                    
+                    ${completionMessage}
                     
                     <div class="confidence-section">
                         <h4>🌟 Nossos compromissos com você</h4>
@@ -1066,8 +1176,16 @@
                 document.getElementById('resultArea').classList.add('active');
             }
             
+            // Atualizar a cada 30 segundos
             setInterval(async () => {
                 await fetchOrders();
+                // Se tiver resultado visível, atualizar
+                if (document.getElementById('resultArea').classList.contains('active')) {
+                    const input = document.getElementById('searchInput');
+                    if (input.value.trim()) {
+                        searchOrder();
+                    }
+                }
             }, 30000);
         }
 
