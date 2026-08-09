@@ -1373,47 +1373,47 @@
         // LOGIN
         // ============================================================
         function fazerLogin() {
-    var nome = document.getElementById('entregadorSelect').value;
-    var senha = document.getElementById('senhaInput').value;
+            var nome = document.getElementById('entregadorSelect').value;
+            var senha = document.getElementById('senhaInput').value;
 
-    if (!nome) {
-        showNotification('❌ Selecione um entregador!', 'error');
-        return;
-    }
+            if (!nome) {
+                showNotification('❌ Selecione um entregador!', 'error');
+                return;
+            }
 
-    if (!senha) {
-        showNotification('❌ Digite sua senha!', 'error');
-        return;
-    }
+            if (!senha) {
+                showNotification('❌ Digite sua senha!', 'error');
+                return;
+            }
 
-    var nomeNormalizado = normalizarTexto(nome);
-    var senhaCorreta = ENTREGADORES[nomeNormalizado];
+            var nomeNormalizado = normalizarTexto(nome);
+            var senhaCorreta = ENTREGADORES[nomeNormalizado];
 
-    if (senhaCorreta && senhaCorreta === senha) {
-        isLoggedIn = true;
-        entregadorAtual = nome;
-        localStorage.setItem('entregadorLogado', nome); // 🔥 SALVA O LOGIN
-        document.getElementById('loginArea').classList.add('hidden');
-        document.getElementById('entregadorArea').classList.remove('hidden');
-        document.getElementById('entregadorNome').textContent = '👤 ' + nome;
-        document.getElementById('loginError').style.display = 'none';
-        showNotification('✅ Bem-vindo, ' + nome + '!', 'success');
-        
-        // 🔥 ZERAR FOTOS AO LOGAR
-        temFotoEmProcesso = false;
-        photo1Base64 = null;
-        photo2Base64 = null;
-        localStorage.removeItem('fotosEmProcesso');
-        limparFotos();
-        
-        // Iniciar atualizações
-        iniciarAtualizacoes();
-        carregarPedidos();
-    } else {
-        document.getElementById('loginError').style.display = 'block';
-        showNotification('❌ Senha incorreta!', 'error');
-    }
-}
+            if (senhaCorreta && senhaCorreta === senha) {
+                isLoggedIn = true;
+                entregadorAtual = nome;
+                localStorage.setItem('entregadorLogado', nome);
+                document.getElementById('loginArea').classList.add('hidden');
+                document.getElementById('entregadorArea').classList.remove('hidden');
+                document.getElementById('entregadorNome').textContent = '👤 ' + nome;
+                document.getElementById('loginError').style.display = 'none';
+                showNotification('✅ Bem-vindo, ' + nome + '!', 'success');
+                
+                // Verificar se tinha fotos em processo antes do login
+                var tinhaFotos = localStorage.getItem('fotosEmProcesso') === 'true';
+                if (tinhaFotos) {
+                    temFotoEmProcesso = true;
+                    console.log('⚠️ Fotos em processo detectadas do login anterior');
+                }
+                
+                // Iniciar atualizações
+                iniciarAtualizacoes();
+                carregarPedidos();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                showNotification('❌ Senha incorreta!', 'error');
+            }
+        }
 
         function logout() {
             isLoggedIn = false;
@@ -1894,10 +1894,8 @@
         // ============================================================
         // VERIFICAR LOGIN SALVO
         // ============================================================
-       function checkSavedLogin() {
+        function checkSavedLogin() {
     var saved = localStorage.getItem('entregadorLogado');
-    console.log('🔍 Verificando login salvo:', saved);
-    
     if (saved) {
         var nomeNormalizado = normalizarTexto(saved);
         var existe = false;
@@ -1908,7 +1906,6 @@
                 break;
             }
         }
-        
         if (existe) {
             entregadorAtual = saved;
             isLoggedIn = true;
@@ -1917,7 +1914,7 @@
             document.getElementById('entregadorArea').classList.remove('hidden');
             document.getElementById('entregadorNome').textContent = '👤 ' + saved;
             
-            // 🔥 ZERAR APENAS AS FOTOS, NÃO O LOGIN
+            // 🔥 ZERAR QUALQUER ESTADO ANTERIOR DE FOTOS
             temFotoEmProcesso = false;
             photo1Base64 = null;
             photo2Base64 = null;
@@ -1927,44 +1924,38 @@
             // Iniciar atualizações
             iniciarAtualizacoes();
             carregarPedidos();
-            
-            console.log('✅ Login automático realizado:', saved);
         } else {
             localStorage.removeItem('entregadorLogado');
-            console.log('❌ Login salvo inválido, removido');
         }
-    } else {
-        console.log('ℹ️ Nenhum login salvo encontrado');
     }
 }
 
-// ============================================================
-// 🔥 GARANTIR QUE AS FOTOS ESTÃO ZERADAS AO CARREGAR A PÁGINA
+        // ============================================================
+// 🔥 GARANTIR QUE TUDO ESTÁ ZERADO AO CARREGAR A PÁGINA
 // ============================================================
 window.addEventListener('load', function() {
-    // Garantir que as fotos estão zeradas ao carregar a página
+    // Garantir que tudo está zerado ao carregar a página
     photo1Base64 = null;
     photo2Base64 = null;
     temFotoEmProcesso = false;
-    localStorage.removeItem('fotosEmProcesso'); // Remove apenas a chave de fotos
+    localStorage.removeItem('fotosEmProcesso');
     limparFotos();
-    console.log('🔄 Página carregada - fotos zeradas, login mantido');
+    console.log('🔄 Página carregada - estado zerado');
 });
 
         // ============================================================
         // INICIALIZAR
         // ============================================================
-       function init() {
-    // 🔥 ZERAR APENAS AS FOTOS, NÃO O LOGIN
+        function init() {
+    // 🔥 ZERAR TUDO AO ABRIR A PÁGINA
     photo1Base64 = null;
     photo2Base64 = null;
     temFotoEmProcesso = false;
-    localStorage.removeItem('fotosEmProcesso'); // Remove apenas a chave de fotos
+    localStorage.removeItem('fotosEmProcesso');
     
     // Limpar visualmente também
     limparFotos();
     
-    // 🔥 VERIFICAR LOGIN SALVO (mantém a senha no localStorage)
     checkSavedLogin();
 
     document.getElementById('senhaInput').addEventListener('keyup', function(e) {
