@@ -210,12 +210,35 @@
             }
         }
 
+        .orders-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
         .result-card {
             background: white;
             border-radius: 16px;
             padding: 25px;
             border: 1px solid #e9ecef;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            border-color: #3498db;
+        }
+
+        .order-number-badge-card {
+            display: inline-block;
+            background: #2c3e50;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
         }
 
         .result-header {
@@ -481,48 +504,6 @@
             margin-bottom: 5px;
         }
 
-        .confidence-section {
-            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 20px;
-            border: 1px solid #81c784;
-        }
-
-        .confidence-section h4 {
-            color: #2e7d32;
-            font-size: 15px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .confidence-section ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .confidence-section ul li {
-            padding: 6px 0;
-            font-size: 13px;
-            color: #1b5e20;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 1px solid rgba(46, 125, 50, 0.1);
-        }
-
-        .confidence-section ul li:last-child {
-            border-bottom: none;
-        }
-
-        .confidence-section ul li::before {
-            content: '✅';
-            font-size: 14px;
-        }
-
         .no-result {
             text-align: center;
             padding: 40px 20px;
@@ -588,6 +569,20 @@
             text-decoration: underline;
         }
 
+        .result-count {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .result-count strong {
+            color: #2c3e50;
+        }
+
         @media (max-width: 600px) {
             .container {
                 padding: 20px 15px;
@@ -625,10 +620,6 @@
 
             .search-tabs {
                 flex-direction: column;
-            }
-
-            .confidence-section ul li {
-                font-size: 12px;
             }
         }
 
@@ -689,7 +680,7 @@
         </div>
 
         <div class="result-area" id="resultArea">
-            <div class="result-card" id="resultContent"></div>
+            <div id="resultContent"></div>
         </div>
 
         <div class="footer">
@@ -761,16 +752,18 @@
             return null;
         }
 
-        function isTimeExpired(endTimeObj) {
+        function isTimeExpired(endTimeObj, deliveryDateStr) {
             if (!endTimeObj) return false;
+            
             const now = new Date();
-            const currentHour = now.getHours();
-            const currentMinute = now.getMinutes();
             
-            if (currentHour > endTimeObj.hour) return true;
-            if (currentHour === endTimeObj.hour && currentMinute > endTimeObj.minute) return true;
+            const deliveryDate = parseDate(deliveryDateStr);
+            if (!deliveryDate) return false;
             
-            return false;
+            const deliveryDateTime = new Date(deliveryDate);
+            deliveryDateTime.setHours(endTimeObj.hour, endTimeObj.minute, 0, 0);
+            
+            return now.getTime() > deliveryDateTime.getTime();
         }
 
         function getDiaSemana(dataStr) {
@@ -868,6 +861,34 @@
             return maskAddress(address);
         }
 
+        function isWithinLast10Days(dateStr) {
+            if (!dateStr) return false;
+            
+            const eventDate = parseDate(dateStr);
+            if (!eventDate) return false;
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const limitDate = new Date(today);
+            limitDate.setDate(limitDate.getDate() - 10);
+            limitDate.setHours(0, 0, 0, 0);
+            
+            eventDate.setHours(0, 0, 0, 0);
+            
+            return eventDate.getTime() >= limitDate.getTime();
+        }
+
+        // 🔥 FUNÇÃO PARA NORMALIZAR NOME (REMOVER ACENTOS E MINÚSCULAS)
+        function normalizarNome(nome) {
+            if (!nome) return '';
+            return nome
+                .toLowerCase()
+                .trim()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
         // Buscar dados da planilha
         async function fetchOrders() {
             try {
@@ -875,32 +896,22 @@
                 const response = await fetch(url);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
-                
+
                 allOrders = data.values.slice(1).map((row, index) => ({
                     data: row,
                     rowNumber: index + 2,
                     deliveryDate: row[15] || '',
                     phone: row[2] || '',
                     name: row[1] || '',
-                    hasMontador: getMontadorStatus(row).hasMontador,
-                    isFuture: isTodayOrFuture(row[15] || ''),
+                    entregador: row[7] || '',
                     product: row[3] || '',
                     timeStr: row[16] || row[43] || '',
-                    entregador: row[7] || '' // Coluna H
+                    isWithinLast10Days: isWithinLast10Days(row[15] || '')
                 }));
-                
-                allOrders = allOrders.filter(order => order.isFuture);
-                
-                allOrders.sort((a, b) => {
-                    const dateA = parseDate(a.deliveryDate);
-                    const dateB = parseDate(b.deliveryDate);
-                    if (!dateA && !dateB) return 0;
-                    if (!dateA) return 1;
-                    if (!dateB) return -1;
-                    return dateA.getTime() - dateB.getTime();
-                });
-                
-                console.log(`📦 ${allOrders.length} pedidos carregados (hoje e futuro)`);
+
+                allOrders = allOrders.filter(order => order.isWithinLast10Days);
+
+                console.log(`📦 ${allOrders.length} pedidos carregados (últimos 10 dias)`);
                 return true;
             } catch (error) {
                 console.error('Erro ao carregar dados:', error);
@@ -922,7 +933,7 @@
                 input.placeholder = 'Digite o telefone com DDD...';
                 input.type = 'text';
                 input.value = input.value.replace(/\D/g, '');
-                hint.innerHTML = 'Digite o telefone completo com DDD (ex: <span>11999999999</span>)';
+                hint.innerHTML = 'Digite o telefone completo com DDD (ex: 11999999999) ou os 4 últimos dígitos';
             } else {
                 input.placeholder = 'Digite o nome completo...';
                 input.type = 'text';
@@ -939,6 +950,7 @@
             }
         });
 
+        // 🔥 searchOrder CORRIGIDO - Busca por nome COMPLETO
         function searchOrder() {
             const input = document.getElementById('searchInput');
             const query = input.value.trim();
@@ -950,26 +962,47 @@
             
             showLoading(true);
             
-            let foundOrder = null;
+            let foundOrders = [];
             
             if (searchMode === 'phone') {
                 const cleanQuery = query.replace(/\D/g, '');
-                foundOrder = allOrders.find(order => {
-                    const orderPhone = order.phone.replace(/\D/g, '');
-                    return orderPhone.includes(cleanQuery) || cleanQuery.includes(orderPhone);
-                });
+                
+                if (cleanQuery.length === 4) {
+                    foundOrders = allOrders.filter(order => {
+                        const orderPhone = order.phone.replace(/\D/g, '');
+                        const last4 = orderPhone.slice(-4);
+                        return last4 === cleanQuery;
+                    });
+                } else {
+                    foundOrders = allOrders.filter(order => {
+                        const orderPhone = order.phone.replace(/\D/g, '');
+                        return orderPhone.includes(cleanQuery);
+                    });
+                }
             } else {
-                const cleanQuery = query.toLowerCase().trim();
-                foundOrder = allOrders.find(order => {
-                    const orderName = (order.name || '').toLowerCase().trim();
-                    return orderName.includes(cleanQuery) || cleanQuery.includes(orderName);
+                // 🔥 BUSCA POR NOME COMPLETO (case insensitive, com acentos)
+                const queryNormalizada = normalizarNome(query);
+                
+                // 🔥 Verifica se tem pelo menos 2 palavras (nome + sobrenome)
+                const palavras = queryNormalizada.split(' ').filter(p => p.length > 0);
+                
+                if (palavras.length < 2) {
+                    showNotification('⚠️ Digite o nome completo (nome e sobrenome) para buscar.', 'warning');
+                    showLoading(false);
+                    return;
+                }
+                
+                foundOrders = allOrders.filter(order => {
+                    const nomeNormalizado = normalizarNome(order.name || '');
+                    // 🔥 Busca por nome completo (a query deve estar contida no nome)
+                    return nomeNormalizado.includes(queryNormalizada);
                 });
             }
             
             showLoading(false);
             
-            if (foundOrder) {
-                showResult('success', foundOrder);
+            if (foundOrders.length > 0) {
+                showResult('success', foundOrders);
             } else {
                 showResult('notfound', query);
             }
@@ -985,6 +1018,42 @@
             } else {
                 spinner.classList.remove('active');
             }
+        }
+
+        // 🔥 NOTIFICAÇÃO DE AVISO
+        function showNotification(message, type) {
+            // Criar notificação simples se não existir
+            let notification = document.getElementById('customNotification');
+            if (!notification) {
+                notification = document.createElement('div');
+                notification.id = 'customNotification';
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: #fff3cd;
+                    color: #856404;
+                    padding: 12px 25px;
+                    border-radius: 8px;
+                    border: 1px solid #ffc107;
+                    font-size: 14px;
+                    font-weight: 500;
+                    z-index: 1000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    display: none;
+                    max-width: 90%;
+                    text-align: center;
+                `;
+                document.body.appendChild(notification);
+            }
+            
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 4000);
         }
 
         function showResult(type, data) {
@@ -1015,7 +1084,7 @@
                             Verifique se o ${searchMode === 'phone' ? 'telefone' : 'nome'} está correto
                         </p>
                         <p style="font-size:12px;color:#adb5bd;margin-top:5px;">
-                            Lembre-se: só é possível consultar pedidos de hoje e futuros
+                            Lembre-se: só é possível consultar pedidos dos últimos 10 dias
                         </p>
                     </div>
                 `;
@@ -1024,196 +1093,213 @@
             }
             
             if (type === 'success') {
-                const row = data.data;
-                const hasMontador = data.hasMontador;
-                const entregadorField = data.entregador;
-                
+                const orders = Array.isArray(data) ? data : [data];
                 const showFullPhone = (searchMode === 'phone');
-                const phoneFormatted = maskPhone(data.phone, showFullPhone);
                 
-                const deliveryDate = row[15] || '';
-                const deliveryTime = extractCleanTime(data.timeStr);
-                const address = getAddressDisplay(row);
-                const product = row[3] || 'Produto não informado';
-                const diaSemana = getDiaSemana(deliveryDate);
-                const orderNumber = getOrderNumber(row);
+                let html = `
+                    <div class="result-count">
+                        <strong>${orders.length}</strong> pedido(s) encontrado(s)
+                    </div>
+                    <div class="orders-list-container">
+                `;
                 
-                const endTime = extractEndTime(data.timeStr);
-                const isExpired = isTimeExpired(endTime);
-                
-                // Analisar o campo entregador
-                const hasEntregador = entregadorField.trim() !== '';
-                
-                let statusText = '';
-                let statusClass = '';
-                let routeDeadline = '';
-                let completionMessage = '';
-                let problemaMessage = '';
-                let showWarning = false;
-                
-                if (hasEntregador) {
-                    // Verificar se tem separador de confirmação
-                    if (entregadorField.includes(' - ')) {
-                        const parts = entregadorField.split(' - ');
-                        const entregadorNome = parts[0];
-                        const restante = parts.slice(1).join(' - ');
-                        
-                        // Verificar se tem problema
-                        if (restante.includes('(Problema)') || restante.includes('Problema:')) {
-                            // 🔴 PROBLEMA NA ENTREGA
-                            statusText = '⚠️ Problema na Entrega';
-                            statusClass = 'status-expired';
+                orders.forEach((order) => {
+                    const row = order.data;
+                    const hasMontador = getMontadorStatus(row).hasMontador;
+                    const entregadorField = order.entregador;
+                    
+                    const phoneFormatted = maskPhone(order.phone, showFullPhone);
+                    
+                    const deliveryDate = row[15] || '';
+                    const deliveryTime = extractCleanTime(order.timeStr);
+                    const address = getAddressDisplay(row);
+                    const product = row[3] || 'Produto não informado';
+                    const diaSemana = getDiaSemana(deliveryDate);
+                    const orderNumber = getOrderNumber(row);
+                    
+                    const endTime = extractEndTime(order.timeStr);
+                    const isExpired = isTimeExpired(endTime, deliveryDate);
+                    
+                    const hasEntregador = entregadorField.trim() !== '';
+                    
+                    let statusText = '';
+                    let statusClass = '';
+                    let routeDeadline = '';
+                    let completionMessage = '';
+                    let problemaMessage = '';
+                    let showWarning = false;
+                    
+                    if (hasEntregador) {
+                        if (entregadorField.includes(' - ')) {
+                            const parts = entregadorField.split(' - ');
+                            const restante = parts.slice(1).join(' - ');
                             
-                            let problemaLimpo = restante;
-                            problemaLimpo = problemaLimpo.replace(' (Problema)', '');
-                            problemaLimpo = problemaLimpo.replace('Problema: ', '');
-                            
-                            problemaMessage = `
-                                <div class="completion-message problema">
-                                    <span class="icon">⚠️</span>
-                                    <h4>Problema na Entrega</h4>
-                                    <p><strong>Motivo:</strong> ${problemaLimpo}</p>
-                                    <p style="margin-top:10px;"><strong>📋 Status:</strong> Entrega pendente</p>
-                                    <p>Um de nossos funcionários entrará em contato no próximo dia útil para remarcar a entrega.</p>
-                                    <span class="thanks">🙏 Pedimos desculpas pelo inconveniente!</span>
-                                </div>
-                            `;
-                        } else {
-                            // ✅ ENTREGA CONCLUÍDA COM SUCESSO
-                            statusText = '✅ Entrega Concluída';
-                            statusClass = 'status-completed';
-                            
-                            // Extrair quem recebeu e horário
-                            const match = restante.match(/^([^\d]+)\s*(\d{1,2}:\d{2})/);
-                            if (match) {
-                                const quemRecebeu = match[1].trim();
-                                const horario = match[2];
-                                completionMessage = `
-                                    <div class="completion-message">
-                                        <span class="icon">✅</span>
-                                        <h4>Entrega Realizada com Sucesso!</h4>
-                                        <p><strong>👤 Recebido por:</strong> ${quemRecebeu}</p>
-                                        <p><strong>⏰ Horário:</strong> ${horario}</p>
-                                        <span class="thanks">🙏 Obrigado pela preferência!</span>
+                            if (restante.includes('(Problema)') || restante.includes('Problema:')) {
+                                statusText = '⚠️ Problema na Entrega';
+                                statusClass = 'status-expired';
+                                
+                                let problemaLimpo = restante;
+                                problemaLimpo = problemaLimpo.replace(' (Problema)', '');
+                                problemaLimpo = problemaLimpo.replace('Problema: ', '');
+                                
+                                problemaMessage = `
+                                    <div class="completion-message problema">
+                                        <span class="icon">⚠️</span>
+                                        <h4>Problema na Entrega</h4>
+                                        <p><strong>Motivo:</strong> ${problemaLimpo}</p>
+                                        <p style="margin-top:10px;"><strong>📋 Status:</strong> Entrega pendente</p>
+                                        <p>Um de nossos funcionários entrará em contato no próximo dia útil para remarcar a entrega.</p>
+                                        <span class="thanks">🙏 Pedimos desculpas pelo inconveniente!</span>
                                     </div>
                                 `;
                             } else {
+                                statusText = '✅ Entrega Concluída';
+                                statusClass = 'status-completed';
+                                
+                                const match = restante.match(/^([^\d]+)\s*(\d{1,2}:\d{2})/);
+                                if (match) {
+                                    const quemRecebeu = match[1].trim();
+                                    const horario = match[2];
+                                    completionMessage = `
+                                        <div class="completion-message">
+                                            <span class="icon">✅</span>
+                                            <h4>Entrega Realizada com Sucesso!</h4>
+                                            <p><strong>👤 Recebido por:</strong> ${quemRecebeu}</p>
+                                            <p><strong>⏰ Horário:</strong> ${horario}</p>
+                                            <span class="thanks">🙏 Obrigado pela preferência!</span>
+                                        </div>
+                                    `;
+                                } else {
+                                    completionMessage = `
+                                        <div class="completion-message">
+                                            <span class="icon">✅</span>
+                                            <h4>Entrega Realizada com Sucesso!</h4>
+                                            <p>${restante}</p>
+                                            <span class="thanks">🙏 Obrigado pela preferência!</span>
+                                        </div>
+                                    `;
+                                }
+                            }
+                        } else {
+                            if (isExpired) {
+                                statusText = '✅ Entrega Concluída';
+                                statusClass = 'status-completed';
                                 completionMessage = `
                                     <div class="completion-message">
                                         <span class="icon">✅</span>
                                         <h4>Entrega Realizada com Sucesso!</h4>
-                                        <p>${restante}</p>
-                                        <span class="thanks">🙏 Obrigado pela preferência!</span>
+                                        <p>
+                                            Não identificamos nenhuma notificação de imprevisto em sua entrega. 
+                                            Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
+                                        </p>
+                                        <p style="margin-top:10px;">
+                                            Para saber quem recebeu e o horário específico que foi entregue, 
+                                            nossos operadores estarão disponíveis no próximo dia útil em horário comercial 
+                                            para lhe fornecer todos os detalhes.
+                                        </p>
+                                        <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
                                     </div>
                                 `;
+                            } else {
+                                statusText = '🚚 Em Rota';
+                                statusClass = 'status-route';
+                                const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
+                                const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
+                                routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
+                                showWarning = true;
                             }
                         }
                     } else {
-                        // 🚚 APENAS ENTREGADOR (ainda não confirmou)
-                        statusText = '🚚 Em Rota';
-                        statusClass = 'status-route';
-                        const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
-                        const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
-                        routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
-                        showWarning = true;
+                        if (hasMontador) {
+                            statusText = '📦 Em finalização, aguardando saída para rota';
+                            statusClass = 'status-finalizing';
+                        } else {
+                            statusText = '⚙️ Em produção';
+                            statusClass = 'status-production';
+                        }
+                        
+                        if (isExpired) {
+                            statusText = '✅ Entrega Concluída';
+                            statusClass = 'status-completed';
+                            completionMessage = `
+                                <div class="completion-message">
+                                    <span class="icon">✅</span>
+                                    <h4>Entrega Realizada com Sucesso!</h4>
+                                    <p>
+                                        Não identificamos nenhuma notificação de imprevisto em sua entrega. 
+                                        Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
+                                    </p>
+                                    <p style="margin-top:10px;">
+                                        Para saber quem recebeu e o horário específico que foi entregue, 
+                                        nossos operadores estarão disponíveis no próximo dia útil em horário comercial 
+                                        para lhe fornecer todos os detalhes.
+                                    </p>
+                                    <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
+                                </div>
+                            `;
+                        }
                     }
-                } else {
-                    // Verificar montador
-                    if (hasMontador) {
-                        statusText = '📦 Em finalização, aguardando saída para rota';
-                        statusClass = 'status-finalizing';
-                    } else {
-                        statusText = '⚙️ Em produção';
-                        statusClass = 'status-production';
-                    }
-                }
-                
-                // Se não tiver entregador E o horário já passou, mostrar mensagem padrão
-                if (!hasEntregador && isExpired) {
-                    statusText = '✅ Entrega Concluída';
-                    statusClass = 'status-completed';
-                    completionMessage = `
-                        <div class="completion-message">
-                            <span class="icon">✅</span>
-                            <h4>Entrega Realizada com Sucesso!</h4>
-                            <p>
-                                Não identificamos nenhuma notificação de imprevisto em sua entrega. 
-                                Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
-                            </p>
-                            <p style="margin-top:10px;">
-                                Para saber quem recebeu e o horário específico que foi entregue, 
-                                nossos operadores estarão disponíveis no próximo dia útil em horário comercial 
-                                para lhe fornecer todos os detalhes.
-                            </p>
-                            <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
+                    
+                    const securityNote = !showFullPhone ? 
+                        `<div style="font-size:11px;color:#6c757d;margin-top:2px;">🔒 Telefone protegido</div>` : '';
+                    
+                    // 🔥 CARD SEM A SEÇÃO "NOSSOS COMPROMISSOS"
+                    html += `
+                        <div class="result-card">
+                            ${orderNumber ? `<div class="order-number-badge-card">#${orderNumber}</div>` : ''}
+                            <div class="result-header">
+                                <div>
+                                    <div class="client-name-result">
+                                        ${order.name || 'Cliente'}
+                                        <small>
+                                            ${phoneFormatted}
+                                            ${securityNote}
+                                        </small>
+                                    </div>
+                                </div>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </div>
+                            
+                            <div class="delivery-info">
+                                <div class="delivery-item">
+                                    <span class="label">📅 Data de Entrega</span>
+                                    <span class="value date">${deliveryDate} ${diaSemana ? '- ' + diaSemana : ''}</span>
+                                </div>
+                                <div class="delivery-item">
+                                    <span class="label">⏰ Horário</span>
+                                    <span class="value time">${deliveryTime}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="product-result">
+                                <div class="label">📦 Produto</div>
+                                <div class="value">${product}</div>
+                            </div>
+                            
+                            <div class="address-result">
+                                <div class="label">📍 Endereço de Entrega</div>
+                                <div class="value">${address}</div>
+                            </div>
+                            
+                            ${routeDeadline}
+                            ${completionMessage}
+                            ${problemaMessage}
+                            
+                            ${showWarning ? `
+                            <div class="warning-message">
+                                <strong>⚠️ Atenção - Datas Especiais</strong>
+                                Em datas especiais não temos como atualizar o status da entrega como concluída por se tratar de uma alta demanda, então temos muitos entregadores terceirizados que só vão nos notificar após a conclusão de todas as entregas. 
+                                <br><br>
+                                Mas não se preocupe, estamos preparados para atender dentro do seu horário, e em último caso sempre que houver algum imprevisto e nosso entregador identificar que poderá atrasar, ele sempre entrará em contato com o comprador para comunicar. 
+                                <br><br>
+                                <strong>Prezamos pela clareza e bom atendimento sempre!</strong>
+                            </div>
+                            ` : ''}
                         </div>
                     `;
-                }
+                });
                 
-                const securityNote = !showFullPhone ? 
-                    `<div style="font-size:11px;color:#6c757d;margin-top:2px;">🔒 Telefone protegido</div>` : '';
-                
-                let html = `
-                    <div class="result-header">
-                        <div>
-                            <div class="client-name-result">
-                                ${data.name || 'Cliente'}
-                                <small>
-                                    ${phoneFormatted}
-                                    ${securityNote}
-                                </small>
-                            </div>
-                        </div>
-                        <span class="status-badge ${statusClass}">${statusText}</span>
-                    </div>
-                    
-                    <div class="delivery-info">
-                        <div class="delivery-item">
-                            <span class="label">📅 Data de Entrega</span>
-                            <span class="value date">${deliveryDate} ${diaSemana ? '- ' + diaSemana : ''}</span>
-                        </div>
-                        <div class="delivery-item">
-                            <span class="label">⏰ Horário</span>
-                            <span class="value time">${deliveryTime}</span>
-                        </div>
-                    </div>
-                    
-                    <div class="product-result">
-                        <div class="label">📦 Produto</div>
-                        <div class="value">${product}</div>
-                        ${orderNumber ? `<div style="font-size:11px;color:#6c757d;margin-top:3px;">Pedido #${orderNumber}</div>` : ''}
-                    </div>
-                    
-                    <div class="address-result">
-                        <div class="label">📍 Endereço de Entrega</div>
-                        <div class="value">${address}</div>
-                    </div>
-                    
-                    ${routeDeadline}
-                    ${completionMessage}
-                    ${problemaMessage}
-                    
-                    <div class="confidence-section">
-                        <h4>🌟 Nossos compromissos com você</h4>
-                        <ul>
-                            <li>Entregamos no horário contratado</li>
-                            <li>Em caso de imprevisto, o entregador entra em contato</li>
-                            <li>Atendimento claro e transparente</li>
-                            <li>Qualidade e cuidado com seu pedido</li>
-                        </ul>
-                    </div>
-                    
-                    ${showWarning ? `
-                    <div class="warning-message">
-                        <strong>⚠️ Atenção - Datas Especiais</strong>
-                        Em datas especiais não temos como atualizar o status da entrega como concluída por se tratar de uma alta demanda, então temos muitos entregadores terceirizados que só vão nos notificar após a conclusão de todas as entregas. 
-                        <br><br>
-                        Mas não se preocupe, estamos preparados para atender dentro do seu horário, e em último caso sempre que houver algum imprevisto e nosso entregador identificar que poderá atrasar, ele sempre entrará em contato com o comprador para comunicar. 
-                        <br><br>
-                        <strong>Prezamos pela clareza e bom atendimento sempre!</strong>
-                    </div>
-                    ` : ''}
-                `;
+                html += `</div>`;
                 
                 content.innerHTML = html;
                 resultArea.classList.add('active');
