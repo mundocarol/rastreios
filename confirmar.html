@@ -568,9 +568,38 @@
             display: inline-block;
         }
         
+        .modal-box .btn-modal-danger {
+            margin-top: 10px;
+            padding: 10px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+        .modal-box .btn-modal-danger:hover {
+            background: #c0392b;
+            transform: scale(1.02);
+        }
+        .modal-box .btn-modal-danger.show {
+            display: inline-block;
+        }
+        
+        .modal-box .modal-warning-text {
+            color: #e74c3c;
+            font-weight: 700;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        
         .modal-box.success .modal-icon { color: #27ae60; }
         .modal-box.error .modal-icon { color: #e74c3c; }
         .modal-box.loading .modal-icon { color: #3498db; }
+        .modal-box.warning .modal-icon { color: #f39c12; }
         
         .footer {
             text-align: center;
@@ -859,11 +888,12 @@
             <span class="modal-icon spinning" id="modalIcon">⏳</span>
             <h3 id="modalTitle">Salvando...</h3>
             <p id="modalMessage">Aguarde enquanto processamos sua confirmação.</p>
-            <p class="modal-sub" id="modalSub">Não feche ou atualize esta página.</p>
+            <p class="modal-sub" id="modalSub"><strong>⚠️ IMPORTANTE:</strong> Não feche, não atualize e não saia desta página até a conclusão.</p>
             <div class="modal-progress">
                 <div class="modal-progress-bar" id="modalProgressBar"></div>
             </div>
             <button class="btn-modal-close" id="modalCloseBtn" onclick="fecharModal()">OK</button>
+            <button class="btn-modal-danger" id="modalDangerBtn" onclick="fecharModal()">Entendi, prosseguir</button>
         </div>
     </div>
 
@@ -901,14 +931,13 @@
         var photo2Base64 = null;
         
         // 🆕 CONTROLE DE ATUALIZAÇÃO
-        var atualizacaoAtiva = true;
         var intervaloAtualizacao = null;
-        var fotosEmProcesso = false;
+        var temFotoEmProcesso = false;
 
         // ============================================================
         // 🆕 FUNÇÕES DO MODAL
         // ============================================================
-        function abrirModal(tipo, titulo, mensagem, subMensagem) {
+        function abrirModal(tipo, titulo, mensagem, subMensagem, mostrarDanger) {
             var overlay = document.getElementById('modalOverlay');
             var box = document.getElementById('modalBox');
             var icon = document.getElementById('modalIcon');
@@ -917,6 +946,7 @@
             var sub = document.getElementById('modalSub');
             var progress = document.getElementById('modalProgressBar');
             var closeBtn = document.getElementById('modalCloseBtn');
+            var dangerBtn = document.getElementById('modalDangerBtn');
             
             // Resetar classes
             box.className = 'modal-box';
@@ -928,10 +958,11 @@
                 icon.className = 'modal-icon spinning';
                 title.textContent = titulo || 'Salvando...';
                 msg.textContent = mensagem || 'Aguarde enquanto processamos sua confirmação.';
-                sub.textContent = subMensagem || 'Não feche ou atualize esta página.';
+                sub.innerHTML = subMensagem || '<strong>⚠️ IMPORTANTE:</strong> Não feche, não atualize e não saia desta página até a conclusão.';
                 progress.style.display = 'block';
                 progress.style.width = '0%';
                 closeBtn.className = 'btn-modal-close';
+                dangerBtn.className = 'btn-modal-danger';
                 // Simular progresso
                 var progresso = 0;
                 var intervalo = setInterval(function() {
@@ -939,8 +970,22 @@
                     if (progresso > 90) progresso = 90;
                     progress.style.width = progresso + '%';
                 }, 500);
-                // Salvar intervalo para limpar depois
                 progress.dataset.intervalo = intervalo;
+            } else if (tipo === 'warning') {
+                icon.textContent = '⚠️';
+                icon.className = 'modal-icon';
+                title.textContent = titulo || 'Atenção!';
+                msg.textContent = mensagem || 'Você tem fotos não salvas.';
+                sub.innerHTML = subMensagem || 'Ao recarregar a página, as fotos que você inseriu serão perdidas.';
+                progress.style.display = 'none';
+                closeBtn.className = 'btn-modal-close';
+                dangerBtn.className = 'btn-modal-danger show';
+                dangerBtn.textContent = '⚠️ Recarregar mesmo assim';
+                // Parar progresso se existir
+                if (progress.dataset.intervalo) {
+                    clearInterval(parseInt(progress.dataset.intervalo));
+                    progress.dataset.intervalo = null;
+                }
             } else {
                 icon.className = 'modal-icon';
                 if (tipo === 'success') {
@@ -955,12 +1000,12 @@
                     sub.textContent = subMensagem || 'Tente novamente.';
                 }
                 progress.style.display = 'none';
-                // Parar progresso se existir
                 if (progress.dataset.intervalo) {
                     clearInterval(parseInt(progress.dataset.intervalo));
                     progress.dataset.intervalo = null;
                 }
                 closeBtn.className = 'btn-modal-close show';
+                dangerBtn.className = 'btn-modal-danger';
             }
             
             overlay.classList.add('active');
@@ -974,49 +1019,50 @@
                 progress.dataset.intervalo = null;
             }
             overlay.classList.remove('active');
-            // Reativar atualizações se estiverem pausadas
-            if (!atualizacaoAtiva) {
-                ativadorAtualizacoes(true);
-            }
             // Recarregar pedidos após fechar modal
             if (isLoggedIn) {
                 carregarPedidos();
             }
         }
         
+        function recarregarPaginaForcado() {
+            // Recarregar a página mesmo com fotos
+            fecharModal();
+            // Se tiver fotos, limpar para evitar loop
+            photo1Base64 = null;
+            photo2Base64 = null;
+            temFotoEmProcesso = false;
+            localStorage.setItem('fotosEmProcesso', 'false');
+            location.reload();
+        }
+
         // ============================================================
         // 🆕 CONTROLE DE ATUALIZAÇÕES
         // ============================================================
-        function ativadorAtualizacoes(ativar) {
-            atualizacaoAtiva = ativar;
+        function iniciarAtualizacoes() {
             if (intervaloAtualizacao) {
                 clearInterval(intervaloAtualizacao);
                 intervaloAtualizacao = null;
             }
-            if (ativar && isLoggedIn) {
+            if (isLoggedIn) {
                 intervaloAtualizacao = setInterval(function() {
-                    if (isLoggedIn && atualizacaoAtiva && !fotosEmProcesso) {
+                    // 🔥 SÓ ATUALIZA SE NÃO TIVER FOTO EM PROCESSO
+                    if (isLoggedIn && !temFotoEmProcesso) {
+                        console.log('🔄 Atualizando automaticamente (sem fotos em processo)');
                         carregarPedidos();
+                    } else if (temFotoEmProcesso) {
+                        console.log('⏸️ Atualização automática BLOQUEADA - Fotos em processo');
                     }
                 }, 30000);
-                console.log('🔄 Atualizações reativadas');
-            } else {
-                console.log('⏸️ Atualizações pausadas');
+                console.log('🔄 Atualizações automáticas iniciadas (30s)');
             }
         }
         
-        function pausarAtualizacoes() {
+        function pararAtualizacoes() {
             if (intervaloAtualizacao) {
                 clearInterval(intervaloAtualizacao);
                 intervaloAtualizacao = null;
-            }
-            atualizacaoAtiva = false;
-            console.log('⏸️ Atualizações pausadas (foto em processo)');
-        }
-        
-        function retomarAtualizacoes() {
-            if (!atualizacaoAtiva && !fotosEmProcesso) {
-                ativadorAtualizacoes(true);
+                console.log('⏹️ Atualizações automáticas paradas');
             }
         }
 
@@ -1105,12 +1151,12 @@
         }
 
         // ============================================================
-        // 📸 FUNÇÕES DE FOTO (COM PAUSA DE ATUALIZAÇÃO)
+        // 📸 FUNÇÕES DE FOTO
         // ============================================================
         function abrirCamera(tipo, rowNumber) {
-            // 🆕 PAUSAR ATUALIZAÇÕES AO ABRIR A CÂMERA
-            pausarAtualizacoes();
-            fotosEmProcesso = true;
+            // 🔥 MARCAR QUE TEM FOTO EM PROCESSO
+            temFotoEmProcesso = true;
+            localStorage.setItem('fotosEmProcesso', 'true');
             
             var input = document.getElementById('photoInput');
             input.dataset.tipo = tipo;
@@ -1121,9 +1167,12 @@
         document.getElementById('photoInput').addEventListener('change', function(e) {
             var file = e.target.files[0];
             if (!file) {
-                // Se cancelou a foto, reativar atualizações
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
+                // Se cancelou a foto, ainda tem foto em processo se já tinha alguma
+                // Mas se não tinha nenhuma foto antes, liberar
+                if (!photo1Base64 && !photo2Base64) {
+                    temFotoEmProcesso = false;
+                    localStorage.setItem('fotosEmProcesso', 'false');
+                }
                 return;
             }
 
@@ -1153,9 +1202,9 @@
                     showNotification('📸 Foto da fachada capturada com sucesso!', 'success');
                 }
                 
-                // 🆕 REATIVAR ATUALIZAÇÕES APÓS CAPTURAR A FOTO
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
+                // 🔥 MANTÉM O FLAG DE FOTO EM PROCESSO (pois ainda tem foto)
+                temFotoEmProcesso = true;
+                localStorage.setItem('fotosEmProcesso', 'true');
             };
             reader.readAsDataURL(file);
             e.target.value = '';
@@ -1164,6 +1213,8 @@
         function limparFotos() {
             photo1Base64 = null;
             photo2Base64 = null;
+            temFotoEmProcesso = false;
+            localStorage.setItem('fotosEmProcesso', 'false');
             document.getElementById('foto1Preview').style.display = 'none';
             document.getElementById('foto2Preview').style.display = 'none';
             document.getElementById('foto1Preview').src = '';
@@ -1177,6 +1228,7 @@
             document.getElementById('foto2Status').textContent = '⚠️ Obrigatória';
             document.getElementById('foto2Status').style.color = '#e74c3c';
             document.getElementById('photoPreview').classList.remove('active');
+            console.log('🧹 Fotos limpas, atualizações reativadas');
         }
 
         function gerarNomeArquivo(comprador, tipo, data, horario) {
@@ -1346,8 +1398,16 @@
                 document.getElementById('entregadorNome').textContent = '👤 ' + nome;
                 document.getElementById('loginError').style.display = 'none';
                 showNotification('✅ Bem-vindo, ' + nome + '!', 'success');
+                
+                // Verificar se tinha fotos em processo antes do login
+                var tinhaFotos = localStorage.getItem('fotosEmProcesso') === 'true';
+                if (tinhaFotos) {
+                    temFotoEmProcesso = true;
+                    console.log('⚠️ Fotos em processo detectadas do login anterior');
+                }
+                
                 // Iniciar atualizações
-                ativadorAtualizacoes(true);
+                iniciarAtualizacoes();
                 carregarPedidos();
             } else {
                 document.getElementById('loginError').style.display = 'block';
@@ -1360,7 +1420,7 @@
             entregadorAtual = '';
             localStorage.removeItem('entregadorLogado');
             // Parar atualizações
-            ativadorAtualizacoes(false);
+            pararAtualizacoes();
             document.getElementById('entregadorArea').classList.add('hidden');
             document.getElementById('loginArea').classList.remove('hidden');
             document.getElementById('senhaInput').value = '';
@@ -1374,7 +1434,7 @@
         // ============================================================
         async function carregarPedidos() {
             // 🔥 SÓ CARREGA SE NÃO TIVER FOTO EM PROCESSO
-            if (fotosEmProcesso) {
+            if (temFotoEmProcesso) {
                 console.log('⏸️ Carregamento ignorado - foto em processo');
                 return;
             }
@@ -1667,10 +1727,6 @@
         // 🆕 CONFIRMAR ENTREGA (COM MODAL)
         // ============================================================
         async function confirmarEntrega(button) {
-            // 🆕 PAUSAR ATUALIZAÇÕES DURANTE A CONFIRMAÇÃO
-            pausarAtualizacoes();
-            fotosEmProcesso = true;
-            
             var orderItem = button.closest('.order-item');
             var orderActions = button.closest('.order-actions');
             var rowNumber = parseInt(orderActions.dataset.row);
@@ -1683,16 +1739,12 @@
 
             if (!photo2Base64) {
                 showNotification('❌ A Foto da Fachada é OBRIGATÓRIA! Tire uma foto da fachada do imóvel.', 'error');
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
                 return;
             }
 
             if (!recebedor) {
                 showNotification('❌ Digite o nome de quem recebeu o pedido!', 'error');
                 recebedorInput.focus();
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
                 return;
             }
 
@@ -1700,8 +1752,6 @@
             if (nomeLimpo !== recebedor) {
                 showNotification('❌ Use apenas letras no nome de quem recebeu!', 'error');
                 recebedorInput.value = nomeLimpo;
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
                 return;
             }
 
@@ -1715,8 +1765,6 @@
             
             if (!order) {
                 showNotification('❌ Pedido não encontrado!', 'error');
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
                 return;
             }
 
@@ -1747,13 +1795,11 @@
             mensagem += 'O campo será atualizado para:\n"' + novoValor + '"';
 
             if (!confirm(mensagem)) {
-                fotosEmProcesso = false;
-                retomarAtualizacoes();
                 return;
             }
 
             // 🆕 ABRIR MODAL DE CARREGAMENTO
-            abrirModal('loading', 'Salvando...', 'Estamos processando sua confirmação e salvando as fotos.', 'Por favor, aguarde...');
+            abrirModal('loading', 'Salvando...', 'Estamos processando sua confirmação e salvando as fotos.', '<strong>⚠️ IMPORTANTE:</strong> Não feche, não atualize e não saia desta página até a conclusão.');
 
             try {
                 var fotosUrls = await salvarFotosDrive(
@@ -1786,6 +1832,7 @@
                     fotos: fotosUrls.length
                 });
 
+                // 🔥 LIMPAR FOTOS ANTES DE SALVAR PARA EVITAR QUE O MODAL DE RECARREGAR APAREÇA
                 limparFotos();
 
                 var result = await saveToSpreadsheet(payload);
@@ -1808,9 +1855,6 @@
                 console.error('❌ Erro na confirmação:', error);
                 abrirModal('error', '❌ Erro!', 'Ocorreu um erro inesperado: ' + error.message, 'Tente novamente.');
             }
-
-            // 🆕 FOTOS EM PROCESSO = FALSE (o modal vai controlar quando reativar)
-            fotosEmProcesso = false;
         }
 
         // ============================================================
@@ -1836,6 +1880,18 @@
         }
 
         // ============================================================
+        // 🆕 PREVENIR RECARREGAMENTO DA PÁGINA COM FOTOS NÃO SALVAS
+        // ============================================================
+        window.addEventListener('beforeunload', function(e) {
+            // Se tiver fotos em processo, mostrar aviso
+            if (temFotoEmProcesso || photo1Base64 || photo2Base64) {
+                e.preventDefault();
+                e.returnValue = '⚠️ Você tem fotos não salvas! Tem certeza que deseja sair? As fotos serão perdidas.';
+                return '⚠️ Você tem fotos não salvas! Tem certeza que deseja sair? As fotos serão perdidas.';
+            }
+        });
+
+        // ============================================================
         // VERIFICAR LOGIN SALVO
         // ============================================================
         function checkSavedLogin() {
@@ -1857,8 +1913,16 @@
                     document.getElementById('loginArea').classList.add('hidden');
                     document.getElementById('entregadorArea').classList.remove('hidden');
                     document.getElementById('entregadorNome').textContent = '👤 ' + saved;
+                    
+                    // Verificar se tinha fotos em processo
+                    var tinhaFotos = localStorage.getItem('fotosEmProcesso') === 'true';
+                    if (tinhaFotos) {
+                        temFotoEmProcesso = true;
+                        console.log('⚠️ Fotos em processo detectadas');
+                    }
+                    
                     // Iniciar atualizações
-                    ativadorAtualizacoes(true);
+                    iniciarAtualizacoes();
                     carregarPedidos();
                 } else {
                     localStorage.removeItem('entregadorLogado');
@@ -1875,8 +1939,6 @@
             document.getElementById('senhaInput').addEventListener('keyup', function(e) {
                 if (e.keyCode === 13) fazerLogin();
             });
-
-            // O intervalo será iniciado no login
         }
 
         init();
