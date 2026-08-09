@@ -568,9 +568,38 @@
             display: inline-block;
         }
         
+        .modal-box .btn-modal-danger {
+            margin-top: 10px;
+            padding: 10px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+        .modal-box .btn-modal-danger:hover {
+            background: #c0392b;
+            transform: scale(1.02);
+        }
+        .modal-box .btn-modal-danger.show {
+            display: inline-block;
+        }
+        
+        .modal-box .modal-warning-text {
+            color: #e74c3c;
+            font-weight: 700;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        
         .modal-box.success .modal-icon { color: #27ae60; }
         .modal-box.error .modal-icon { color: #e74c3c; }
         .modal-box.loading .modal-icon { color: #3498db; }
+        .modal-box.warning .modal-icon { color: #f39c12; }
         
         .footer {
             text-align: center;
@@ -864,6 +893,7 @@
                 <div class="modal-progress-bar" id="modalProgressBar"></div>
             </div>
             <button class="btn-modal-close" id="modalCloseBtn" onclick="fecharModal()">OK</button>
+            <button class="btn-modal-danger" id="modalDangerBtn" onclick="fecharModal()">Entendi, prosseguir</button>
         </div>
     </div>
 
@@ -900,14 +930,14 @@
         var photo1Base64 = null;
         var photo2Base64 = null;
         
-        // 🆕 CONTROLE DE ATUALIZAÇÃO - SEM localStorage
+        // 🆕 CONTROLE DE ATUALIZAÇÃO
         var intervaloAtualizacao = null;
         var temFotoEmProcesso = false;
 
         // ============================================================
         // 🆕 FUNÇÕES DO MODAL
         // ============================================================
-        function abrirModal(tipo, titulo, mensagem, subMensagem) {
+        function abrirModal(tipo, titulo, mensagem, subMensagem, mostrarDanger) {
             var overlay = document.getElementById('modalOverlay');
             var box = document.getElementById('modalBox');
             var icon = document.getElementById('modalIcon');
@@ -916,6 +946,7 @@
             var sub = document.getElementById('modalSub');
             var progress = document.getElementById('modalProgressBar');
             var closeBtn = document.getElementById('modalCloseBtn');
+            var dangerBtn = document.getElementById('modalDangerBtn');
             
             // Resetar classes
             box.className = 'modal-box';
@@ -931,6 +962,7 @@
                 progress.style.display = 'block';
                 progress.style.width = '0%';
                 closeBtn.className = 'btn-modal-close';
+                dangerBtn.className = 'btn-modal-danger';
                 // Simular progresso
                 var progresso = 0;
                 var intervalo = setInterval(function() {
@@ -939,6 +971,21 @@
                     progress.style.width = progresso + '%';
                 }, 500);
                 progress.dataset.intervalo = intervalo;
+            } else if (tipo === 'warning') {
+                icon.textContent = '⚠️';
+                icon.className = 'modal-icon';
+                title.textContent = titulo || 'Atenção!';
+                msg.textContent = mensagem || 'Você tem fotos não salvas.';
+                sub.innerHTML = subMensagem || 'Ao recarregar a página, as fotos que você inseriu serão perdidas.';
+                progress.style.display = 'none';
+                closeBtn.className = 'btn-modal-close';
+                dangerBtn.className = 'btn-modal-danger show';
+                dangerBtn.textContent = '⚠️ Recarregar mesmo assim';
+                // Parar progresso se existir
+                if (progress.dataset.intervalo) {
+                    clearInterval(parseInt(progress.dataset.intervalo));
+                    progress.dataset.intervalo = null;
+                }
             } else {
                 icon.className = 'modal-icon';
                 if (tipo === 'success') {
@@ -958,6 +1005,7 @@
                     progress.dataset.intervalo = null;
                 }
                 closeBtn.className = 'btn-modal-close show';
+                dangerBtn.className = 'btn-modal-danger';
             }
             
             overlay.classList.add('active');
@@ -975,6 +1023,17 @@
             if (isLoggedIn) {
                 carregarPedidos();
             }
+        }
+        
+        function recarregarPaginaForcado() {
+            // Recarregar a página mesmo com fotos
+            fecharModal();
+            // Se tiver fotos, limpar para evitar loop
+            photo1Base64 = null;
+            photo2Base64 = null;
+            temFotoEmProcesso = false;
+            localStorage.setItem('fotosEmProcesso', 'false');
+            location.reload();
         }
 
         // ============================================================
@@ -1097,6 +1156,7 @@
         function abrirCamera(tipo, rowNumber) {
             // 🔥 MARCAR QUE TEM FOTO EM PROCESSO
             temFotoEmProcesso = true;
+            localStorage.setItem('fotosEmProcesso', 'true');
             
             var input = document.getElementById('photoInput');
             input.dataset.tipo = tipo;
@@ -1107,9 +1167,11 @@
         document.getElementById('photoInput').addEventListener('change', function(e) {
             var file = e.target.files[0];
             if (!file) {
-                // Se cancelou a foto, verificar se ainda tem alguma foto
+                // Se cancelou a foto, ainda tem foto em processo se já tinha alguma
+                // Mas se não tinha nenhuma foto antes, liberar
                 if (!photo1Base64 && !photo2Base64) {
                     temFotoEmProcesso = false;
+                    localStorage.setItem('fotosEmProcesso', 'false');
                 }
                 return;
             }
@@ -1140,8 +1202,9 @@
                     showNotification('📸 Foto da fachada capturada com sucesso!', 'success');
                 }
                 
-                // 🔥 MANTÉM O FLAG DE FOTO EM PROCESSO
+                // 🔥 MANTÉM O FLAG DE FOTO EM PROCESSO (pois ainda tem foto)
                 temFotoEmProcesso = true;
+                localStorage.setItem('fotosEmProcesso', 'true');
             };
             reader.readAsDataURL(file);
             e.target.value = '';
@@ -1151,6 +1214,7 @@
             photo1Base64 = null;
             photo2Base64 = null;
             temFotoEmProcesso = false;
+            localStorage.setItem('fotosEmProcesso', 'false');
             document.getElementById('foto1Preview').style.display = 'none';
             document.getElementById('foto2Preview').style.display = 'none';
             document.getElementById('foto1Preview').src = '';
@@ -1164,7 +1228,7 @@
             document.getElementById('foto2Status').textContent = '⚠️ Obrigatória';
             document.getElementById('foto2Status').style.color = '#e74c3c';
             document.getElementById('photoPreview').classList.remove('active');
-            console.log('🧹 Fotos limpas');
+            console.log('🧹 Fotos limpas, atualizações reativadas');
         }
 
         function gerarNomeArquivo(comprador, tipo, data, horario) {
@@ -1335,9 +1399,12 @@
                 document.getElementById('loginError').style.display = 'none';
                 showNotification('✅ Bem-vindo, ' + nome + '!', 'success');
                 
-                // 🔥 ZERAR QUALQUER ESTADO ANTERIOR DE FOTOS
-                temFotoEmProcesso = false;
-                limparFotos();
+                // Verificar se tinha fotos em processo antes do login
+                var tinhaFotos = localStorage.getItem('fotosEmProcesso') === 'true';
+                if (tinhaFotos) {
+                    temFotoEmProcesso = true;
+                    console.log('⚠️ Fotos em processo detectadas do login anterior');
+                }
                 
                 // Iniciar atualizações
                 iniciarAtualizacoes();
@@ -1354,8 +1421,6 @@
             localStorage.removeItem('entregadorLogado');
             // Parar atualizações
             pararAtualizacoes();
-            // Limpar fotos
-            limparFotos();
             document.getElementById('entregadorArea').classList.add('hidden');
             document.getElementById('loginArea').classList.remove('hidden');
             document.getElementById('senhaInput').value = '';
@@ -1767,7 +1832,7 @@
                     fotos: fotosUrls.length
                 });
 
-                // 🔥 LIMPAR FOTOS ANTES DE SALVAR
+                // 🔥 LIMPAR FOTOS ANTES DE SALVAR PARA EVITAR QUE O MODAL DE RECARREGAR APAREÇA
                 limparFotos();
 
                 var result = await saveToSpreadsheet(payload);
@@ -1775,6 +1840,14 @@
                 // 🆕 ATUALIZAR MODAL COM RESULTADO
                 if (result.success) {
                     abrirModal('success', '✅ Sucesso!', 'Entrega confirmada com ' + fotosUrls.length + ' foto(s) no Drive!', 'O pedido foi atualizado com sucesso.');
+                    // Forçar recarregamento após fechar modal
+                    var closeBtn = document.getElementById('modalCloseBtn');
+                    closeBtn.onclick = function() {
+                        fecharModal();
+                        if (isLoggedIn) {
+                            carregarPedidos();
+                        }
+                    };
                 } else {
                     abrirModal('error', '❌ Erro!', result.message || 'Ocorreu um erro ao confirmar a entrega.', 'Tente novamente ou entre em contato com o suporte.');
                 }
@@ -1818,71 +1891,77 @@
             }
         });
 
-        // 🔥 QUANDO A PÁGINA CARREGAR, ZERAR TUDO
-        window.addEventListener('load', function() {
-            // Garantir que tudo está zerado ao carregar a página
-            photo1Base64 = null;
-            photo2Base64 = null;
-            temFotoEmProcesso = false;
-            // Limpar visualmente
-            limparFotos();
-            console.log('🔄 Página carregada - estado zerado');
-        });
-
         // ============================================================
         // VERIFICAR LOGIN SALVO
         // ============================================================
         function checkSavedLogin() {
-            var saved = localStorage.getItem('entregadorLogado');
-            if (saved) {
-                var nomeNormalizado = normalizarTexto(saved);
-                var existe = false;
-                var keys = Object.keys(ENTREGADORES);
-                for (var i = 0; i < keys.length; i++) {
-                    if (keys[i] === nomeNormalizado) {
-                        existe = true;
-                        break;
-                    }
-                }
-                if (existe) {
-                    entregadorAtual = saved;
-                    isLoggedIn = true;
-                    document.getElementById('entregadorSelect').value = saved;
-                    document.getElementById('loginArea').classList.add('hidden');
-                    document.getElementById('entregadorArea').classList.remove('hidden');
-                    document.getElementById('entregadorNome').textContent = '👤 ' + saved;
-                    
-                    // 🔥 ZERAR QUALQUER ESTADO ANTERIOR
-                    temFotoEmProcesso = false;
-                    limparFotos();
-                    
-                    // Iniciar atualizações
-                    iniciarAtualizacoes();
-                    carregarPedidos();
-                } else {
-                    localStorage.removeItem('entregadorLogado');
-                }
+    var saved = localStorage.getItem('entregadorLogado');
+    if (saved) {
+        var nomeNormalizado = normalizarTexto(saved);
+        var existe = false;
+        var keys = Object.keys(ENTREGADORES);
+        for (var i = 0; i < keys.length; i++) {
+            if (keys[i] === nomeNormalizado) {
+                existe = true;
+                break;
             }
         }
+        if (existe) {
+            entregadorAtual = saved;
+            isLoggedIn = true;
+            document.getElementById('entregadorSelect').value = saved;
+            document.getElementById('loginArea').classList.add('hidden');
+            document.getElementById('entregadorArea').classList.remove('hidden');
+            document.getElementById('entregadorNome').textContent = '👤 ' + saved;
+            
+            // 🔥 ZERAR QUALQUER ESTADO ANTERIOR DE FOTOS
+            temFotoEmProcesso = false;
+            photo1Base64 = null;
+            photo2Base64 = null;
+            localStorage.removeItem('fotosEmProcesso');
+            limparFotos();
+            
+            // Iniciar atualizações
+            iniciarAtualizacoes();
+            carregarPedidos();
+        } else {
+            localStorage.removeItem('entregadorLogado');
+        }
+    }
+}
+
+        // ============================================================
+// 🔥 GARANTIR QUE TUDO ESTÁ ZERADO AO CARREGAR A PÁGINA
+// ============================================================
+window.addEventListener('load', function() {
+    // Garantir que tudo está zerado ao carregar a página
+    photo1Base64 = null;
+    photo2Base64 = null;
+    temFotoEmProcesso = false;
+    localStorage.removeItem('fotosEmProcesso');
+    limparFotos();
+    console.log('🔄 Página carregada - estado zerado');
+});
 
         // ============================================================
         // INICIALIZAR
         // ============================================================
         function init() {
-            // 🔥 GARANTIR QUE TUDO ESTÁ ZERADO AO INICIAR
-            photo1Base64 = null;
-            photo2Base64 = null;
-            temFotoEmProcesso = false;
-            limparFotos();
-            
-            checkSavedLogin();
+    // 🔥 ZERAR TUDO AO ABRIR A PÁGINA
+    photo1Base64 = null;
+    photo2Base64 = null;
+    temFotoEmProcesso = false;
+    localStorage.removeItem('fotosEmProcesso');
+    
+    // Limpar visualmente também
+    limparFotos();
+    
+    checkSavedLogin();
 
-            document.getElementById('senhaInput').addEventListener('keyup', function(e) {
-                if (e.keyCode === 13) fazerLogin();
-            });
-        }
-
-        init();
+    document.getElementById('senhaInput').addEventListener('keyup', function(e) {
+        if (e.keyCode === 13) fazerLogin();
+    });
+}
     </script>
 
 </body>
