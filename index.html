@@ -2,15 +2,11 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Rastrear Pedido - Mundo Carol</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Roboto', sans-serif;
@@ -23,7 +19,7 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 850px;
             width: 100%;
             background: white;
             border-radius: 20px;
@@ -50,28 +46,10 @@
             50% { background-position: 100% 50%; }
         }
 
-        .logo-area {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .logo-area h1 {
-            font-size: 28px;
-            font-weight: 900;
-            color: #2c3e50;
-            letter-spacing: -1px;
-        }
-
-        .logo-area h1 span {
-            color: #e74c3c;
-        }
-
-        .logo-area p {
-            color: #7f8c8d;
-            font-size: 14px;
-            margin-top: 5px;
-        }
-
+        .logo-area { text-align: center; margin-bottom: 30px; }
+        .logo-area h1 { font-size: 28px; font-weight: 900; color: #2c3e50; letter-spacing: -1px; }
+        .logo-area h1 span { color: #e74c3c; }
+        .logo-area p { color: #7f8c8d; font-size: 14px; margin-top: 5px; }
         .security-badge {
             display: inline-block;
             background: #e8f5e9;
@@ -92,18 +70,8 @@
             border: 2px solid #e9ecef;
             transition: all 0.3s ease;
         }
-
-        .search-box:focus-within {
-            border-color: #3498db;
-            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
-        }
-
-        .search-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
+        .search-box:focus-within { border-color: #3498db; box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1); }
+        .search-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
         .search-tab {
             flex: 1;
             padding: 10px 15px;
@@ -117,23 +85,10 @@
             transition: all 0.3s ease;
             text-align: center;
         }
+        .search-tab.active { border-color: #3498db; background: #ebf5fb; color: #2c3e50; }
+        .search-tab:hover:not(.active) { border-color: #adb5bd; background: #f1f3f5; }
 
-        .search-tab.active {
-            border-color: #3498db;
-            background: #ebf5fb;
-            color: #2c3e50;
-        }
-
-        .search-tab:hover:not(.active) {
-            border-color: #adb5bd;
-            background: #f1f3f5;
-        }
-
-        .search-input-group {
-            display: flex;
-            gap: 10px;
-        }
-
+        .search-input-group { display: flex; gap: 10px; }
         .search-input-group input {
             flex: 1;
             padding: 14px 18px;
@@ -144,17 +99,8 @@
             font-family: 'Roboto', sans-serif;
             background: white;
         }
-
-        .search-input-group input:focus {
-            outline: none;
-            border-color: #3498db;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-        }
-
-        .search-input-group input::placeholder {
-            color: #adb5bd;
-        }
-
+        .search-input-group input:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1); }
+        .search-input-group input::placeholder { color: #adb5bd; }
         .search-input-group button {
             padding: 14px 30px;
             background: linear-gradient(135deg, #2c3e50, #34495e);
@@ -167,69 +113,44 @@
             transition: all 0.3s ease;
             white-space: nowrap;
         }
+        .search-input-group button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3); }
+        .search-input-group button:active { transform: translateY(0); }
 
-        .search-input-group button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3);
-        }
+        .search-hint { font-size: 12px; color: #6c757d; margin-top: 8px; text-align: center; }
+        .search-hint span { font-weight: 700; color: #2c3e50; }
 
-        .search-input-group button:active {
-            transform: translateY(0);
-        }
+        /* ===== RESULTADOS ===== */
+        .result-area { margin-top: 20px; display: none; }
+        .result-area.active { display: block; animation: fadeInUp 0.5s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        .search-hint {
-            font-size: 12px;
-            color: #6c757d;
-            margin-top: 8px;
-            text-align: center;
-        }
-
-        .search-hint span {
-            font-weight: 700;
-            color: #2c3e50;
-        }
-
-        .result-area {
-            margin-top: 20px;
-            display: none;
-        }
-
-        .result-area.active {
-            display: block;
-            animation: fadeInUp 0.5s ease;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .orders-list-container {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+        .orders-list-container { display: flex; flex-direction: column; gap: 25px; }
 
         .result-card {
             background: white;
             border-radius: 16px;
-            padding: 25px;
+            padding: 20px;
             border: 1px solid #e9ecef;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
             transition: all 0.3s ease;
         }
+        .result-card:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); border-color: #3498db; }
 
-        .result-card:hover {
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            border-color: #3498db;
+        /* ===== HEADER DO CARD ===== */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f3f5;
         }
-
+        .card-header-left { display: flex; flex-direction: column; }
+        .card-header-left .cliente-nome { font-size: 17px; font-weight: 700; color: #2c3e50; }
+        .card-header-left .cliente-telefone { font-size: 13px; color: #7f8c8d; margin-top: 2px; }
+        .card-header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
         .order-number-badge-card {
             display: inline-block;
             background: #2c3e50;
@@ -238,336 +159,209 @@
             border-radius: 12px;
             font-size: 11px;
             font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .result-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .client-name-result {
-            font-size: 20px;
-            font-weight: 700;
-            color: #2c3e50;
-        }
-
-        .client-name-result small {
-            font-weight: 400;
-            font-size: 14px;
-            color: #7f8c8d;
-            display: block;
-            margin-top: 2px;
         }
 
         .status-badge {
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 20px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             text-align: center;
-            min-width: 120px;
             display: inline-block;
+            white-space: nowrap;
         }
+        .status-production { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+        .status-finalizing { background: #d1ecf1; color: #0c5460; border: 1px solid #17a2b8; }
+        .status-route { background: #d4edda; color: #155724; border: 1px solid #28a745; }
+        .status-completed { background: #c8e6c9; color: #1b5e20; border: 1px solid #388e3c; }
+        .status-expired { background: #fce4ec; color: #c62828; border: 1px solid #e53935; }
 
-        .status-production {
-            background: #fff3cd;
-            color: #856404;
-            border: 2px solid #ffc107;
-        }
-
-        .status-production::before {
-            content: '⚙️ ';
-        }
-
-        .status-finalizing {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 2px solid #17a2b8;
-        }
-
-        .status-finalizing::before {
-            content: '📦 ';
-        }
-
-        .status-route {
-            background: #d4edda;
-            color: #155724;
-            border: 2px solid #28a745;
-        }
-
-        .status-route::before {
-            content: '🚚 ';
-        }
-
-        .status-completed {
-            background: #c8e6c9;
-            color: #1b5e20;
-            border: 2px solid #388e3c;
-            animation: pulseGreen 2s infinite;
-        }
-
-        .status-completed::before {
-            content: '✅ ';
-        }
-
-        @keyframes pulseGreen {
-            0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(46, 125, 50, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
-        }
-
-        .status-expired {
-            background: #fce4ec;
-            color: #c62828;
-            border: 2px solid #e53935;
-            animation: pulseRed 2s infinite;
-        }
-
-        .status-expired::before {
-            content: '⚠️ ';
-        }
-
-        @keyframes pulseRed {
-            0% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(229, 57, 53, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
-        }
-
-        .delivery-info {
+        /* ===== INFORMAÇÕES DO PEDIDO ===== */
+        .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin: 20px 0;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 12px;
+            gap: 8px 15px;
+            padding: 10px 0;
+            font-size: 13px;
+            color: #555;
         }
-
-        .delivery-item {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .delivery-item .label {
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #6c757d;
-            letter-spacing: 0.5px;
-            margin-bottom: 3px;
-        }
-
-        .delivery-item .value {
-            font-size: 16px;
-            font-weight: 600;
-            color: #2c3e50;
-        }
-
-        .delivery-item .value.time {
-            color: #e67e22;
-        }
-
-        .delivery-item .value.date {
-            color: #2980b9;
-        }
-
-        .address-result {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 12px 15px;
-            margin: 10px 0 15px 0;
-            border-left: 4px solid #3498db;
-        }
-
-        .address-result .label {
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #6c757d;
-            letter-spacing: 0.5px;
-        }
-
-        .address-result .value {
-            font-size: 14px;
-            color: #2c3e50;
-            font-weight: 500;
-            margin-top: 2px;
-        }
+        .info-grid .label { font-weight: 600; color: #6c757d; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .info-grid .value { font-weight: 500; color: #2c3e50; }
+        .info-grid .full-width { grid-column: 1/-1; }
+        .info-grid .value.address { font-size: 12px; word-break: break-word; }
+        .info-grid .value.time { color: #e67e22; font-weight: 600; }
+        .info-grid .value.date { color: #2980b9; font-weight: 600; }
 
         .product-result {
             background: #f8f9fa;
             border-radius: 8px;
-            padding: 12px 15px;
-            margin: 10px 0;
+            padding: 10px 14px;
+            margin: 6px 0;
         }
+        .product-result .label { font-size: 10px; text-transform: uppercase; font-weight: 600; color: #6c757d; letter-spacing: 0.3px; }
+        .product-result .value { font-size: 14px; color: #2c3e50; font-weight: 500; margin-top: 2px; line-height: 1.4; }
 
-        .product-result .label {
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #6c757d;
-            letter-spacing: 0.5px;
-        }
-
-        .product-result .value {
-            font-size: 14px;
-            color: #2c3e50;
-            font-weight: 500;
-            margin-top: 2px;
-            line-height: 1.5;
-        }
-
-        .route-deadline {
-            background: #fff3cd;
-            border: 2px solid #ffc107;
-            border-radius: 10px;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-        }
-
-        .route-deadline strong {
-            color: #856404;
-            font-size: 15px;
-        }
-
-        .completion-message {
-            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-            border: 2px solid #66bb6a;
+        /* ===== LINHA DO TEMPO ===== */
+        .timeline-container {
+            margin: 15px 0 10px 0;
+            padding: 15px 10px;
+            background: #f8f9fa;
             border-radius: 12px;
-            padding: 20px;
-            margin: 15px 0;
-            text-align: center;
+            border: 1px solid #e9ecef;
         }
-
-        .completion-message .icon {
-            font-size: 32px;
-            display: block;
-            margin-bottom: 10px;
-        }
-
-        .completion-message h4 {
-            color: #2e7d32;
-            font-size: 16px;
-            margin-bottom: 10px;
-        }
-
-        .completion-message p {
-            color: #1b5e20;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .completion-message .thanks {
-            font-weight: 700;
-            color: #1b5e20;
-            margin-top: 10px;
-            display: block;
-        }
-
-        .completion-message.problema {
-            background: #fce4ec;
-            border-color: #e53935;
-        }
-
-        .completion-message.problema h4 {
-            color: #c62828;
-        }
-
-        .completion-message.problema p {
-            color: #b71c1c;
-        }
-
-        .completion-message.problema .thanks {
-            color: #b71c1c;
-        }
-
-        .warning-message {
-            background: #fef9e7;
-            border-left: 5px solid #f39c12;
-            padding: 15px 18px;
-            border-radius: 8px;
-            margin-top: 20px;
-            font-size: 13px;
-            color: #7d6608;
-            line-height: 1.6;
-        }
-
-        .warning-message strong {
-            color: #d68910;
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .no-result {
-            text-align: center;
-            padding: 40px 20px;
-            color: #6c757d;
-        }
-
-        .no-result .icon {
-            font-size: 48px;
-            margin-bottom: 15px;
-            display: block;
-        }
-
-        .no-result h3 {
-            font-size: 18px;
-            margin-bottom: 8px;
-            color: #2c3e50;
-        }
-
-        .no-result p {
-            font-size: 14px;
-        }
-
-        .loading-spinner {
-            text-align: center;
-            padding: 30px;
-            display: none;
-        }
-
-        .loading-spinner.active {
-            display: block;
-        }
-
-        .spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid #e9ecef;
-            border-top: 4px solid #3498db;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid #e9ecef;
+        .timeline-title {
             font-size: 12px;
+            font-weight: 700;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .timeline {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: #dee2e6;
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 6px 0;
+            position: relative;
+        }
+
+        .timeline-item .timeline-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border: 2px solid #dee2e6;
+            background: #f8f9fa;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
             color: #adb5bd;
         }
 
-        .footer a {
-            color: #3498db;
-            text-decoration: none;
+        .timeline-item .timeline-icon.green {
+            border-color: #1e7e34;
+            background: #d4edda;
+            color: #1e7e34;
         }
 
-        .footer a:hover {
-            text-decoration: underline;
+        .timeline-item .timeline-icon.red {
+            border-color: #dc3545;
+            background: #fce4ec;
+            color: #dc3545;
         }
+
+        .timeline-item .timeline-content .step-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #adb5bd;
+        }
+        .timeline-item .timeline-content .step-desc {
+            font-size: 12px;
+            color: #adb5bd;
+            margin-top: 2px;
+        }
+
+        .timeline-item .timeline-content .step-title.green {
+            color: #1e7e34;
+            font-weight: 700;
+        }
+        .timeline-item .timeline-content .step-desc.green {
+            color: #1e7e34;
+        }
+
+        .timeline-item .timeline-content .step-title.red {
+            color: #dc3545;
+            font-weight: 700;
+        }
+        .timeline-item .timeline-content .step-desc.red {
+            color: #dc3545;
+        }
+
+        /* ===== MENSAGEM DE HORÁRIO LIMITE (SIMPLIFICADA) ===== */
+        .deadline-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #856404;
+        }
+        .deadline-box .deadline-time { font-weight: 700; color: #e67e22; font-size: 16px; }
+
+        /* ===== MENSAGEM DE HORÁRIO LIMITE (SIMPLIFICADA - VERSÃO CURTA) ===== */
+        .deadline-simple {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin: 8px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #856404;
+        }
+        .deadline-simple .deadline-time {
+            font-weight: 700;
+            color: #e67e22;
+            font-size: 15px;
+        }
+        .deadline-simple .deadline-note {
+            font-size: 12px;
+            color: #856404;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ===== MENSAGENS DE CONCLUSÃO ===== */
+        .completion-message {
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        .completion-message .icon { font-size: 28px; display: block; margin-bottom: 8px; }
+        .completion-message h4 { font-size: 15px; margin-bottom: 6px; }
+        .completion-message p { font-size: 13px; line-height: 1.6; }
+        .completion-message .thanks { font-weight: 700; margin-top: 8px; display: block; }
+
+        .completion-message.success { background: #e8f5e9; border: 1px solid #66bb6a; }
+        .completion-message.success h4 { color: #2e7d32; }
+        .completion-message.success p { color: #1b5e20; }
+        .completion-message.success .thanks { color: #1b5e20; }
+
+        .completion-message.problema { background: #fce4ec; border: 1px solid #e53935; }
+        .completion-message.problema h4 { color: #c62828; }
+        .completion-message.problema p { color: #b71c1c; }
+        .completion-message.problema .thanks { color: #b71c1c; }
+
+        /* ===== OUTROS ===== */
+        .no-result { text-align: center; padding: 40px 20px; color: #6c757d; }
+        .no-result .icon { font-size: 48px; margin-bottom: 15px; display: block; }
+        .no-result h3 { font-size: 18px; margin-bottom: 8px; color: #2c3e50; }
+        .no-result p { font-size: 14px; }
 
         .result-count {
             text-align: center;
@@ -578,68 +372,58 @@
             background: #f8f9fa;
             border-radius: 8px;
         }
+        .result-count strong { color: #2c3e50; }
 
-        .result-count strong {
-            color: #2c3e50;
+        .loading-spinner { text-align: center; padding: 30px; display: none; }
+        .loading-spinner.active { display: block; }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 12px;
+            color: #adb5bd;
         }
 
         @media (max-width: 600px) {
-            .container {
-                padding: 20px 15px;
-            }
-
-            .logo-area h1 {
-                font-size: 22px;
-            }
-
-            .search-input-group {
-                flex-direction: column;
-            }
-
-            .search-input-group button {
-                width: 100%;
-            }
-
-            .delivery-info {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-
-            .result-header {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .status-badge {
-                text-align: center;
-            }
-
-            .client-name-result {
-                font-size: 17px;
-            }
-
-            .search-tabs {
-                flex-direction: column;
-            }
+            .container { padding: 20px 15px; }
+            .logo-area h1 { font-size: 22px; }
+            .search-input-group { flex-direction: column; }
+            .search-input-group button { width: 100%; }
+            .info-grid { grid-template-columns: 1fr; gap: 4px 0; }
+            .card-header { flex-direction: column; align-items: stretch; }
+            .card-header-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+            .status-badge { font-size: 11px; padding: 4px 10px; }
+            .search-tabs { flex-direction: column; }
+            .timeline-item { gap: 10px; }
+            .timeline-item .timeline-icon { width: 30px; height: 30px; min-width: 30px; font-size: 12px; }
+            .timeline::before { left: 14px; }
+            .timeline-item .timeline-content .step-title { font-size: 13px; }
+            .timeline-item .timeline-content .step-desc { font-size: 11px; }
+            .deadline-box { font-size: 12px; padding: 10px 12px; }
+            .deadline-box .deadline-time { font-size: 14px; }
+            .deadline-simple { font-size: 12px; padding: 8px 12px; }
+            .deadline-simple .deadline-time { font-size: 14px; }
+            .completion-message { padding: 12px 14px; }
+            .completion-message h4 { font-size: 14px; }
+            .completion-message p { font-size: 12px; }
         }
 
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #c3cfe2;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #a8b5c9;
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #c3cfe2; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8b5c9; }
     </style>
 </head>
 <body>
@@ -653,20 +437,11 @@
 
         <div class="search-box">
             <div class="search-tabs">
-                <div class="search-tab active" data-tab="phone" onclick="switchTab('phone')">
-                    📱 Telefone
-                </div>
-                <div class="search-tab" data-tab="name" onclick="switchTab('name')">
-                    👤 Nome
-                </div>
+                <div class="search-tab active" data-tab="phone" onclick="switchTab('phone')">📱 Telefone</div>
+                <div class="search-tab" data-tab="name" onclick="switchTab('name')">👤 Nome</div>
             </div>
-
             <div class="search-input-group">
-                <input type="text" 
-                       id="searchInput" 
-                       placeholder="Digite o telefone com DDD..." 
-                       onkeyup="if(event.keyCode===13) searchOrder()"
-                       autocomplete="off">
+                <input type="text" id="searchInput" placeholder="Digite o telefone com DDD..." onkeyup="if(event.keyCode===13) searchOrder()" autocomplete="off">
                 <button onclick="searchOrder()">🔍 Buscar</button>
             </div>
             <div class="search-hint">
@@ -689,7 +464,9 @@
     </div>
 
     <script>
-        // Configurações da planilha
+        // ============================================================
+        // CONFIGURAÇÕES
+        // ============================================================
         const SHEET_ID = '1zsIUvR7eHuk3A0rgjnKBv1niPPKTrdF9FW31onlevgA';
         const API_KEY = 'AIzaSyAtHI0KGE9dWSQIQQtQLS95i3kuLTD0bSM';
         const RANGE = 'Respostas ao formulário 2!A:BE';
@@ -697,20 +474,17 @@
         let allOrders = [];
         let searchMode = 'phone';
 
-        // Funções auxiliares
+        // ============================================================
+        // FUNÇÕES AUXILIARES
+        // ============================================================
         function getMontadorStatus(eventData) {
             const colunaU = eventData[20] || '';
             return { hasMontador: colunaU.trim() !== '', montador: colunaU.trim() };
         }
 
-        function isTodayOrFuture(dateStr) {
-            if (!dateStr) return false;
-            const eventDate = parseDate(dateStr);
-            if (!eventDate) return false;
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            eventDate.setHours(0, 0, 0, 0);
-            return eventDate.getTime() >= today.getTime();
+        function getImpressaoStatus(eventData) {
+            const colunaT = eventData[19] || '';
+            return { hasImpressao: colunaT.trim() !== '', codigo: colunaT.trim() };
         }
 
         function parseDate(dateStr) {
@@ -754,15 +528,11 @@
 
         function isTimeExpired(endTimeObj, deliveryDateStr) {
             if (!endTimeObj) return false;
-            
             const now = new Date();
-            
             const deliveryDate = parseDate(deliveryDateStr);
             if (!deliveryDate) return false;
-            
             const deliveryDateTime = new Date(deliveryDate);
             deliveryDateTime.setHours(endTimeObj.hour, endTimeObj.minute, 0, 0);
-            
             return now.getTime() > deliveryDateTime.getTime();
         }
 
@@ -789,7 +559,6 @@
         function maskPhone(phone, showFull = false) {
             if (!phone) return '';
             const clean = phone.replace(/\D/g, '');
-            
             if (!showFull && clean.length >= 4) {
                 const last4 = clean.slice(-4);
                 if (clean.length === 11) {
@@ -800,7 +569,6 @@
                 }
                 return '*'.repeat(clean.length - 4) + last4;
             }
-            
             if (clean.length === 11) {
                 return `(${clean.substring(0,2)}) ${clean.substring(2,7)}-${clean.substring(7,11)}`;
             }
@@ -814,14 +582,11 @@
             if (!address) return 'Endereço não informado';
             const words = address.split(' ');
             if (words.length <= 2) return address;
-            
             let firstWord = words[0];
             let lastPart = words[words.length - 1];
-            
             if (/^\d+$/.test(lastPart) && lastPart.length > 1) {
                 lastPart = lastPart.charAt(0) + '*'.repeat(lastPart.length - 1);
             }
-            
             let middle = '';
             for (let i = 1; i < words.length - 1; i++) {
                 const word = words[i];
@@ -835,11 +600,9 @@
                     middle += word + ' ';
                 }
             }
-            
             if (middle.trim() === '') {
                 return `${firstWord} ${lastPart}`;
             }
-            
             return `${firstWord} ${middle.trim()} ${lastPart}`;
         }
 
@@ -848,48 +611,161 @@
             const bairro = eventData[12] || '';
             const cidade = eventData[13] || '';
             const numero = eventData[11] || '';
-            
             if (!endereco.trim() && !bairro.trim() && !cidade.trim()) {
                 return '📍 Retirada na Loja';
             }
-            
             let address = endereco;
             if (numero) address += `, ${numero}`;
             if (bairro) address += ` - ${bairro}`;
             if (cidade) address += `, ${cidade}`;
-            
             return maskAddress(address);
         }
 
         function isWithinLast10Days(dateStr) {
             if (!dateStr) return false;
-            
             const eventDate = parseDate(dateStr);
             if (!eventDate) return false;
-            
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            
             const limitDate = new Date(today);
             limitDate.setDate(limitDate.getDate() - 10);
             limitDate.setHours(0, 0, 0, 0);
-            
             eventDate.setHours(0, 0, 0, 0);
-            
             return eventDate.getTime() >= limitDate.getTime();
         }
 
-        // 🔥 FUNÇÃO PARA NORMALIZAR NOME (REMOVER ACENTOS E MINÚSCULAS)
         function normalizarNome(nome) {
             if (!nome) return '';
-            return nome
-                .toLowerCase()
-                .trim()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '');
+            return nome.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
 
-        // Buscar dados da planilha
+        // ============================================================
+        // FUNÇÃO PARA CRIAR OS PASSOS DA LINHA DO TEMPO
+        // ============================================================
+        function getTimelineSteps(hasImpressao, hasMontador, hasEntregador, isCompleted, hasProblema, isExpired, horarioLimite) {
+            const steps = [];
+
+            // PASSO 1: Pedido Recebido
+            steps.push({
+                icon: '📋',
+                title: 'Pedido Recebido',
+                desc: 'Aguardando pagamento',
+                isGreen: true
+            });
+
+            // PASSO 2: Pagamento Confirmado
+            steps.push({
+                icon: '💰',
+                title: 'Pagamento Confirmado',
+                desc: 'Pedido liberado para produção',
+                isGreen: hasImpressao
+            });
+
+            // PASSO 3: Em Produção
+            const emProducao = hasImpressao && !hasMontador && !hasEntregador;
+            steps.push({
+                icon: '⚙️',
+                title: 'Em Produção',
+                desc: 'Preparando seu pedido',
+                isGreen: hasMontador || emProducao
+            });
+
+            // PASSO 4: Pronto para Entrega
+            steps.push({
+                icon: '📦',
+                title: 'Pronto para Entrega',
+                desc: 'Aguardando entregador',
+                isGreen: hasMontador && !hasEntregador && !isCompleted
+            });
+
+            // 🔥 PASSO 5: Em Rota - SEMPRE mostra o horário limite, mesmo cinza
+            let rotaTitle = 'Em Rota';
+            if (horarioLimite) {
+                rotaTitle = `Em Rota - Limite ${horarioLimite}`;
+            }
+            steps.push({
+                icon: '🚚',
+                title: rotaTitle,
+                desc: 'Seu pedido está a caminho',
+                isGreen: hasEntregador && !isCompleted
+            });
+
+            // PASSO 6: Entrega Realizada
+            if (isCompleted && !hasProblema) {
+                steps.push({
+                    icon: '✅',
+                    title: 'Entrega Realizada',
+                    desc: 'Pedido entregue com sucesso',
+                    isGreen: true
+                });
+            }
+
+            // PASSO 7: Problema na Entrega
+            if (hasProblema) {
+                steps.push({
+                    icon: '⚠️',
+                    title: 'Problema na Entrega',
+                    desc: 'Pendente de resolução',
+                    isGreen: false,
+                    isRed: true
+                });
+            }
+
+            // Se horário expirou e não tem entregador, mostrar conclusão automática
+            if (isExpired && !hasEntregador && !isCompleted && hasMontador) {
+                steps.push({
+                    icon: '✅',
+                    title: 'Entrega Concluída',
+                    desc: 'Concluída dentro do horário',
+                    isGreen: true
+                });
+            }
+
+            return steps;
+        }
+
+        // ============================================================
+        // FUNÇÃO PARA RENDERIZAR A LINHA DO TEMPO
+        // ============================================================
+        function renderTimeline(steps) {
+            if (!steps || steps.length === 0) return '';
+
+            let html = `
+                <div class="timeline-container">
+                    <div class="timeline-title">📌 Acompanhe seu pedido</div>
+                    <div class="timeline">
+            `;
+
+            steps.forEach((step) => {
+                let colorClass = '';
+                if (step.isRed) {
+                    colorClass = 'red';
+                } else if (step.isGreen) {
+                    colorClass = 'green';
+                }
+
+                html += `
+                    <div class="timeline-item">
+                        <div class="timeline-icon ${colorClass}">${step.icon}</div>
+                        <div class="timeline-content">
+                            <div class="step-title ${colorClass}">${step.title}</div>
+                            <div class="step-desc ${colorClass}">${step.desc}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        // ============================================================
+        // BUSCAR PEDIDOS
+        // ============================================================
         async function fetchOrders() {
             try {
                 const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?majorDimension=ROWS&key=${API_KEY}`;
@@ -906,11 +782,19 @@
                     entregador: row[7] || '',
                     product: row[3] || '',
                     timeStr: row[16] || row[43] || '',
+                    endereco: row[10] || '',
+                    numero: row[11] || '',
+                    bairro: row[12] || '',
+                    cidade: row[13] || '',
+                    referencia: row[14] || '',
+                    nomePresenteado: row[8] || '',
+                    telefonePresenteado: row[9] || '',
+                    fotos: row[66] || '',
+                    impressao: row[19] || '',
                     isWithinLast10Days: isWithinLast10Days(row[15] || '')
                 }));
 
                 allOrders = allOrders.filter(order => order.isWithinLast10Days);
-
                 console.log(`📦 ${allOrders.length} pedidos carregados (últimos 10 dias)`);
                 return true;
             } catch (error) {
@@ -919,27 +803,30 @@
             }
         }
 
+        // ============================================================
+        // FUNÇÕES DE BUSCA
+        // ============================================================
         function switchTab(mode) {
             searchMode = mode;
             document.querySelectorAll('.search-tab').forEach(tab => {
                 tab.classList.remove('active');
             });
             document.querySelector(`.search-tab[data-tab="${mode}"]`).classList.add('active');
-            
+
             const input = document.getElementById('searchInput');
             const hint = document.getElementById('searchHint');
-            
+
             if (mode === 'phone') {
                 input.placeholder = 'Digite o telefone com DDD...';
                 input.type = 'text';
                 input.value = input.value.replace(/\D/g, '');
-                hint.innerHTML = 'Digite o telefone completo com DDD (ex: 11999999999) ou os 4 últimos dígitos';
+                hint.innerHTML = 'Digite o telefone completo com DDD (ex: <span>11999999999</span>) ou os 4 últimos dígitos';
             } else {
                 input.placeholder = 'Digite o nome completo...';
                 input.type = 'text';
                 hint.innerHTML = 'Digite o nome completo do comprador (ex: <span>Maria Silva</span>)';
             }
-            
+
             document.getElementById('resultArea').classList.remove('active');
             document.getElementById('resultContent').innerHTML = '';
         }
@@ -950,23 +837,21 @@
             }
         });
 
-        // 🔥 searchOrder CORRIGIDO - Busca por nome COMPLETO
         function searchOrder() {
             const input = document.getElementById('searchInput');
             const query = input.value.trim();
-            
+
             if (!query) {
                 showResult('empty');
                 return;
             }
-            
+
             showLoading(true);
-            
+
             let foundOrders = [];
-            
+
             if (searchMode === 'phone') {
                 const cleanQuery = query.replace(/\D/g, '');
-                
                 if (cleanQuery.length === 4) {
                     foundOrders = allOrders.filter(order => {
                         const orderPhone = order.phone.replace(/\D/g, '');
@@ -980,27 +865,23 @@
                     });
                 }
             } else {
-                // 🔥 BUSCA POR NOME COMPLETO (case insensitive, com acentos)
                 const queryNormalizada = normalizarNome(query);
-                
-                // 🔥 Verifica se tem pelo menos 2 palavras (nome + sobrenome)
                 const palavras = queryNormalizada.split(' ').filter(p => p.length > 0);
-                
+
                 if (palavras.length < 2) {
                     showNotification('⚠️ Digite o nome completo (nome e sobrenome) para buscar.', 'warning');
                     showLoading(false);
                     return;
                 }
-                
+
                 foundOrders = allOrders.filter(order => {
                     const nomeNormalizado = normalizarNome(order.name || '');
-                    // 🔥 Busca por nome completo (a query deve estar contida no nome)
                     return nomeNormalizado.includes(queryNormalizada);
                 });
             }
-            
+
             showLoading(false);
-            
+
             if (foundOrders.length > 0) {
                 showResult('success', foundOrders);
             } else {
@@ -1011,7 +892,6 @@
         function showLoading(active) {
             const spinner = document.getElementById('loadingSpinner');
             const resultArea = document.getElementById('resultArea');
-            
             if (active) {
                 spinner.classList.add('active');
                 resultArea.classList.remove('active');
@@ -1020,9 +900,7 @@
             }
         }
 
-        // 🔥 NOTIFICAÇÃO DE AVISO
         function showNotification(message, type) {
-            // Criar notificação simples se não existir
             let notification = document.getElementById('customNotification');
             if (!notification) {
                 notification = document.createElement('div');
@@ -1047,21 +925,22 @@
                 `;
                 document.body.appendChild(notification);
             }
-            
             notification.textContent = message;
             notification.style.display = 'block';
-            
             setTimeout(() => {
                 notification.style.display = 'none';
             }, 4000);
         }
 
+        // ============================================================
+        // FUNÇÃO PRINCIPAL: showResult
+        // ============================================================
         function showResult(type, data) {
             const resultArea = document.getElementById('resultArea');
             const content = document.getElementById('resultContent');
-            
+
             resultArea.classList.remove('active');
-            
+
             if (type === 'empty') {
                 content.innerHTML = `
                     <div class="no-result">
@@ -1073,7 +952,7 @@
                 resultArea.classList.add('active');
                 return;
             }
-            
+
             if (type === 'notfound') {
                 content.innerHTML = `
                     <div class="no-result">
@@ -1091,77 +970,77 @@
                 resultArea.classList.add('active');
                 return;
             }
-            
+
             if (type === 'success') {
                 const orders = Array.isArray(data) ? data : [data];
                 const showFullPhone = (searchMode === 'phone');
-                
+
                 let html = `
                     <div class="result-count">
                         <strong>${orders.length}</strong> pedido(s) encontrado(s)
                     </div>
                     <div class="orders-list-container">
                 `;
-                
+
                 orders.forEach((order) => {
                     const row = order.data;
                     const hasMontador = getMontadorStatus(row).hasMontador;
+                    const hasImpressao = getImpressaoStatus(row).hasImpressao;
                     const entregadorField = order.entregador;
-                    
                     const phoneFormatted = maskPhone(order.phone, showFullPhone);
-                    
                     const deliveryDate = row[15] || '';
                     const deliveryTime = extractCleanTime(order.timeStr);
                     const address = getAddressDisplay(row);
                     const product = row[3] || 'Produto não informado';
                     const diaSemana = getDiaSemana(deliveryDate);
                     const orderNumber = getOrderNumber(row);
-                    
                     const endTime = extractEndTime(order.timeStr);
                     const isExpired = isTimeExpired(endTime, deliveryDate);
-                    
                     const hasEntregador = entregadorField.trim() !== '';
-                    
+
+                    // 🔥 EXTRAIR HORÁRIO LIMITE - SEMPRE disponível
+                    let horarioLimite = '';
+                    const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
+                    horarioLimite = timeMatch ? timeMatch[1] : '';
+
+                    let isCompleted = false;
+                    let hasProblema = false;
                     let statusText = '';
                     let statusClass = '';
-                    let routeDeadline = '';
                     let completionMessage = '';
                     let problemaMessage = '';
                     let showWarning = false;
-                    
+
+                    // LÓGICA DE STATUS
                     if (hasEntregador) {
                         if (entregadorField.includes(' - ')) {
                             const parts = entregadorField.split(' - ');
                             const restante = parts.slice(1).join(' - ');
-                            
                             if (restante.includes('(Problema)') || restante.includes('Problema:')) {
+                                hasProblema = true;
                                 statusText = '⚠️ Problema na Entrega';
                                 statusClass = 'status-expired';
-                                
-                                let problemaLimpo = restante;
-                                problemaLimpo = problemaLimpo.replace(' (Problema)', '');
-                                problemaLimpo = problemaLimpo.replace('Problema: ', '');
-                                
+                                let problemaLimpo = restante.replace(' (Problema)', '').replace('Problema: ', '');
                                 problemaMessage = `
                                     <div class="completion-message problema">
                                         <span class="icon">⚠️</span>
                                         <h4>Problema na Entrega</h4>
                                         <p><strong>Motivo:</strong> ${problemaLimpo}</p>
-                                        <p style="margin-top:10px;"><strong>📋 Status:</strong> Entrega pendente</p>
+                                        <p style="margin-top:6px;"><strong>📋 Status:</strong> Entrega pendente</p>
                                         <p>Um de nossos funcionários entrará em contato no próximo dia útil para remarcar a entrega.</p>
                                         <span class="thanks">🙏 Pedimos desculpas pelo inconveniente!</span>
                                     </div>
                                 `;
                             } else {
+                                isCompleted = true;
                                 statusText = '✅ Entrega Concluída';
                                 statusClass = 'status-completed';
-                                
                                 const match = restante.match(/^([^\d]+)\s*(\d{1,2}:\d{2})/);
                                 if (match) {
                                     const quemRecebeu = match[1].trim();
                                     const horario = match[2];
                                     completionMessage = `
-                                        <div class="completion-message">
+                                        <div class="completion-message success">
                                             <span class="icon">✅</span>
                                             <h4>Entrega Realizada com Sucesso!</h4>
                                             <p><strong>👤 Recebido por:</strong> ${quemRecebeu}</p>
@@ -1171,7 +1050,7 @@
                                     `;
                                 } else {
                                     completionMessage = `
-                                        <div class="completion-message">
+                                        <div class="completion-message success">
                                             <span class="icon">✅</span>
                                             <h4>Entrega Realizada com Sucesso!</h4>
                                             <p>${restante}</p>
@@ -1181,133 +1060,126 @@
                                 }
                             }
                         } else {
-                            if (isExpired) {
-                                statusText = '✅ Entrega Concluída';
-                                statusClass = 'status-completed';
-                                completionMessage = `
-                                    <div class="completion-message">
-                                        <span class="icon">✅</span>
-                                        <h4>Entrega Realizada com Sucesso!</h4>
-                                        <p>
-                                            Não identificamos nenhuma notificação de imprevisto em sua entrega. 
-                                            Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
-                                        </p>
-                                        <p style="margin-top:10px;">
-                                            Para saber quem recebeu e o horário específico que foi entregue, 
-                                            nossos operadores estarão disponíveis no próximo dia útil em horário comercial 
-                                            para lhe fornecer todos os detalhes.
-                                        </p>
-                                        <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
-                                    </div>
-                                `;
-                            } else {
-                                statusText = '🚚 Em Rota';
-                                statusClass = 'status-route';
-                                const timeMatch = (row[16] || row[43] || '').match(/\d{1,2}:\d{2}\s*às\s*(\d{1,2}:\d{2})/);
-                                const deadline = timeMatch ? timeMatch[1] : 'horário contratado';
-                                routeDeadline = `<div class="route-deadline"><strong>🚚 Prazo limite para entrega: até ${deadline}</strong></div>`;
-                                showWarning = true;
-                            }
+                            statusText = '🚚 Em Rota';
+                            statusClass = 'status-route';
+                            showWarning = true;
                         }
                     } else {
                         if (hasMontador) {
-                            statusText = '📦 Em finalização, aguardando saída para rota';
+                            statusText = '📦 Pronto para Entrega';
                             statusClass = 'status-finalizing';
                         } else {
-                            statusText = '⚙️ Em produção';
-                            statusClass = 'status-production';
+                            if (hasImpressao) {
+                                statusText = '⚙️ Em Produção';
+                                statusClass = 'status-production';
+                            } else {
+                                statusText = '📋 Pedido Recebido';
+                                statusClass = 'status-production';
+                            }
                         }
-                        
-                        if (isExpired) {
+                        if (isExpired && hasMontador && !isCompleted) {
+                            isCompleted = true;
                             statusText = '✅ Entrega Concluída';
                             statusClass = 'status-completed';
                             completionMessage = `
-                                <div class="completion-message">
+                                <div class="completion-message success">
                                     <span class="icon">✅</span>
                                     <h4>Entrega Realizada com Sucesso!</h4>
-                                    <p>
-                                        Não identificamos nenhuma notificação de imprevisto em sua entrega. 
-                                        Contudo, definimos que a entrega já foi concluída dentro do horário contratado.
-                                    </p>
-                                    <p style="margin-top:10px;">
-                                        Para saber quem recebeu e o horário específico que foi entregue, 
-                                        nossos operadores estarão disponíveis no próximo dia útil em horário comercial 
-                                        para lhe fornecer todos os detalhes.
-                                    </p>
-                                    <span class="thanks">🙏 Obrigado pela preferência e confiança em nossos serviços!</span>
+                                    <p>Não identificamos nenhuma notificação de imprevisto em sua entrega. Contudo, definimos que a entrega já foi concluída dentro do horário contratado.</p>
+                                    <p style="margin-top:6px;">Para saber quem recebeu e o horário específico, nossos operadores estarão disponíveis no próximo dia útil em horário comercial.</p>
+                                    <span class="thanks">🙏 Obrigado pela preferência!</span>
                                 </div>
                             `;
                         }
                     }
-                    
+
+                    // 🔥 MENSAGEM DE HORÁRIO LIMITE - SEMPRE aparece (simplificada)
+                    let deadlineHtml = '';
+                    if (horarioLimite) {
+                        deadlineHtml = `
+                            <div class="deadline-simple">
+                                <span class="deadline-time">⏰ Horário limite da sua entrega: <strong>${horarioLimite}</strong></span>
+                                <span class="deadline-note">Em caso de algum contratempo ou atraso, nossos entregadores ligarão para o comprador para comunicar.</span>
+                            </div>
+                        `;
+                    }
+
+                    // 🔥 GERAR LINHA DO TEMPO
+                    const steps = getTimelineSteps(
+                        hasImpressao,
+                        hasMontador,
+                        hasEntregador,
+                        isCompleted,
+                        hasProblema,
+                        isExpired,
+                        horarioLimite
+                    );
+
+                    const timelineHtml = renderTimeline(steps);
+
                     const securityNote = !showFullPhone ? 
-                        `<div style="font-size:11px;color:#6c757d;margin-top:2px;">🔒 Telefone protegido</div>` : '';
-                    
-                    // 🔥 CARD SEM A SEÇÃO "NOSSOS COMPROMISSOS"
+                        `<span style="font-size:11px;color:#6c757d;">🔒 Telefone protegido</span>` : '';
+
                     html += `
                         <div class="result-card">
-                            ${orderNumber ? `<div class="order-number-badge-card">#${orderNumber}</div>` : ''}
-                            <div class="result-header">
-                                <div>
-                                    <div class="client-name-result">
-                                        ${order.name || 'Cliente'}
-                                        <small>
-                                            ${phoneFormatted}
-                                            ${securityNote}
-                                        </small>
+                            <div class="card-header">
+                                <div class="card-header-left">
+                                    <div class="cliente-nome">${order.name || 'Cliente'}</div>
+                                    <div class="cliente-telefone">${phoneFormatted} ${securityNote}</div>
+                                </div>
+                                <div class="card-header-right">
+                                    ${orderNumber ? `<span class="order-number-badge-card">#${orderNumber}</span>` : ''}
+                                    <span class="status-badge ${statusClass}">${statusText}</span>
+                                </div>
+                            </div>
+
+                            <div class="info-grid">
+                                <div class="full-width">
+                                    <div class="product-result">
+                                        <div class="label">📦 Produto</div>
+                                        <div class="value">${product}</div>
                                     </div>
                                 </div>
-                                <span class="status-badge ${statusClass}">${statusText}</span>
-                            </div>
-                            
-                            <div class="delivery-info">
-                                <div class="delivery-item">
-                                    <span class="label">📅 Data de Entrega</span>
-                                    <span class="value date">${deliveryDate} ${diaSemana ? '- ' + diaSemana : ''}</span>
+                                <div>
+                                    <span class="label">📅 Data</span>
+                                    <div class="value date">${deliveryDate} ${diaSemana ? '- ' + diaSemana : ''}</div>
                                 </div>
-                                <div class="delivery-item">
+                                <div>
                                     <span class="label">⏰ Horário</span>
-                                    <span class="value time">${deliveryTime}</span>
+                                    <div class="value time">${deliveryTime}</div>
                                 </div>
+                                <div class="full-width">
+                                    <span class="label">📍 Endereço</span>
+                                    <div class="value address">${address}</div>
+                                </div>
+                                ${order.nomePresenteado ? `
+                                <div class="full-width">
+                                    <span class="label">🎁 Presenteado</span>
+                                    <div class="value">${order.nomePresenteado} ${order.telefonePresenteado ? ' - ' + maskPhone(order.telefonePresenteado) : ''}</div>
+                                </div>
+                                ` : ''}
                             </div>
-                            
-                            <div class="product-result">
-                                <div class="label">📦 Produto</div>
-                                <div class="value">${product}</div>
-                            </div>
-                            
-                            <div class="address-result">
-                                <div class="label">📍 Endereço de Entrega</div>
-                                <div class="value">${address}</div>
-                            </div>
-                            
-                            ${routeDeadline}
+
+                            ${deadlineHtml}
+
+                            ${timelineHtml}
+
                             ${completionMessage}
                             ${problemaMessage}
-                            
-                            ${showWarning ? `
-                            <div class="warning-message">
-                                <strong>⚠️ Atenção - Datas Especiais</strong>
-                                Em datas especiais não temos como atualizar o status da entrega como concluída por se tratar de uma alta demanda, então temos muitos entregadores terceirizados que só vão nos notificar após a conclusão de todas as entregas. 
-                                <br><br>
-                                Mas não se preocupe, estamos preparados para atender dentro do seu horário, e em último caso sempre que houver algum imprevisto e nosso entregador identificar que poderá atrasar, ele sempre entrará em contato com o comprador para comunicar. 
-                                <br><br>
-                                <strong>Prezamos pela clareza e bom atendimento sempre!</strong>
-                            </div>
-                            ` : ''}
                         </div>
                     `;
                 });
-                
+
                 html += `</div>`;
-                
                 content.innerHTML = html;
                 resultArea.classList.add('active');
-                
                 resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
 
+        // ============================================================
+        // INICIALIZAR
+        // ============================================================
         async function init() {
             const success = await fetchOrders();
             if (!success) {
@@ -1320,7 +1192,7 @@
                 `;
                 document.getElementById('resultArea').classList.add('active');
             }
-            
+
             setInterval(async () => {
                 await fetchOrders();
                 if (document.getElementById('resultArea').classList.contains('active')) {
@@ -1329,7 +1201,7 @@
                         searchOrder();
                     }
                 }
-            }, 30000);
+            }, 60000);
         }
 
         init();
