@@ -1217,8 +1217,45 @@
             isUploadingNow = true;
             abrirModal('loading', 'Salvando entrega...', 'Enviando fotos otimizadas e registrando baixa.', '<strong>⚠️ IMPORTANTE:</strong> Aguarde a confirmação.');
 
-            try {
-                var linhaRef = item.origem === 'sheets' && item.sheet_row ? item.sheet_row : ('M' + (item.manual_id || item.id));
+           try {
+                var linhaAtualPlanilha = null;
+                if (item.origem === 'sheets') {
+                    try {
+                        var sheetUrl = 'https://sheets.googleapis.com/v4/spreadsheets/1zsIUvR7eHuk3A0rgjnKBv1niPPKTrdF9FW31onlevgA/values/' + encodeURIComponent('Respostas ao formulário 2!A2:P250') + '?majorDimension=ROWS&key=AIzaSyAtHI0KGE9dWSQIQQtQLS95i3kuLTD0bSM';
+                        var respSheet = await fetch(sheetUrl);
+                        if (respSheet.ok) {
+                            var jsonSheet = await respSheet.json();
+                            var rowsSheet = jsonSheet.values || [];
+                            var nrm = function(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
+                            var clnDt = function(s) { return nrm(String(s || '').split(' - ')[0]); };
+                            var dig = function(s) { return String(s || '').replace(/\D/g, ''); };
+                            var aNome = nrm(item.cliente_nome);
+                            var aData = clnDt(item.data_entrega || rota.data_rota);
+                            var aProd = nrm(item.produto);
+                            var aTel = dig(item.cliente_telefone);
+                            for (var si = 0; si < rowsSheet.length; si++) {
+                                var sr = rowsSheet[si];
+                                if (nrm(sr[1]) === aNome && (!aData || clnDt(sr[15]) === aData)) {
+                                    if ((aProd && nrm(sr[3]) === aProd) || (aTel && dig(sr[2]) === aTel)) {
+                                        linhaAtualPlanilha = si + 2;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!linhaAtualPlanilha) {
+                                for (var sj = 0; sj < rowsSheet.length; sj++) {
+                                    var sr2 = rowsSheet[sj];
+                                    if (nrm(sr2[1]) === aNome && (!aData || clnDt(sr2[15]) === aData)) {
+                                        linhaAtualPlanilha = sj + 2;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } catch (eLook) {}
+                }
+
+                var linhaRef = linhaAtualPlanilha || ('M' + (item.manual_id || item.id));
                 var fotosUrls = await salvarFotosDrive(
                     linhaRef,
                     item.cliente_nome || 'Cliente',
@@ -1245,11 +1282,12 @@
                     .eq('id', item.id);
                 if (errUp) throw errUp;
 
-                // 2) Espelha na planilha (Sheets) ou entrega manual
-                if (item.origem === 'sheets' && item.sheet_row) {
+                // 2) Espelha na planilha usando apenas a linha ao vivo confirmada
+                if (item.origem === 'sheets' && linhaAtualPlanilha) {
                     await saveToSpreadsheet({
                         senha: '562938',
-                        linha: item.sheet_row,
+                        linha: linhaAtualPlanilha,
+                        numero_pedido: item.numero_pedido || '',
                         tipo: 'entregador',
                         entregador: novoValor,
                         atualizacoes: { 7: novoValor, 66: JSON.stringify(fotosUrls) }
