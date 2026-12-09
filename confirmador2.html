@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestor de Entregas - Mundo Carol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ===== ESTILOS PRINCIPAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 28px 22px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #2ecc71, #3498db);
+            background-size: 300% 100%;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .logo-area { text-align: center; margin-bottom: 20px; }
+        .logo-area h1 { font-size: 24px; font-weight: 900; color: #2c3e50; }
+        .logo-area h1 span { color: #e74c3c; }
+        .logo-area p { color: #7f8c8d; font-size: 13px; margin-top: 3px; }
+
+        .user-info {
+            background: #e8f5e9;
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border: 1px solid #a5d6a7;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .user-info .user-name { font-weight: 700; color: #2e7d32; font-size: 16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .live-badge {
+            background: #16a34a;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .user-info .actions-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn-top {
+            border: none;
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: white;
+        }
+        .btn-refresh-top { background: #0284c7; }
+        .btn-refresh-top:hover { background: #0369a1; }
+        .btn-print { background: #34495e; }
+        .btn-print:hover { background: #2c3e50; }
+        .logout-btn { background: #e74c3c; }
+        .logout-btn:hover { background: #c0392b; }
+
+        .login-area { text-align: center; padding: 25px 15px; }
+        .login-area .login-title { font-size: 20px; color: #2c3e50; margin-bottom: 5px; font-weight: 700; }
+        .login-area .login-sub { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        .login-area select, .login-area input {
+            padding: 14px 18px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Roboto', sans-serif;
+            width: 100%;
+            max-width: 300px;
+            background: white;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+        .login-area input { text-align: center; letter-spacing: 4px; }
+        .login-area select:focus, .login-area input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        .login-area button {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 6px;
+        }
+        .login-area button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3);
+        }
+        .login-error { color: #e74c3c; font-size: 13px; margin-top: 10px; display: none; }
+        .hidden { display: none !important; }
+
+        .search-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 2px solid #e9ecef;
+        }
+        .search-input-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .search-input-group input {
+            flex: 1;
+            min-width: 180px;
+            padding: 11px 14px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Roboto', sans-serif;
+            background: white;
+        }
+        .search-input-group select {
+            padding: 11px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+            font-family: 'Roboto', sans-serif;
+        }
+        .search-input-group input:focus, .search-input-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .search-hint { font-size: 12px; color: #6c757d; margin-top: 7px; text-align: center; }
+
+        /* Bloco de Rota */
+        .rota-group {
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            background: #f8fafc;
+        }
+        .rota-group-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .rota-group-title { font-size: 16px; font-weight: 700; }
+        .rota-group-meta { font-size: 12px; opacity: 0.9; }
+        .rota-group-obs {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            font-weight: 500;
+            border-bottom: 1px solid #bae6fd;
+        }
+
+        .orders-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            padding: 12px;
+        }
+
+        .order-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s ease;
+        }
+        .order-item.parada-card {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+        }
+        .order-item.completed {
+            background: #e9ecef !important;
+            border-color: #ced4da !important;
+            opacity: 0.72;
+        }
+        .order-item.completed .order-actions { display: none; }
+        .order-item.completed .completed-badge { display: inline-block; }
+
+        .completed-badge {
+            display: none;
+            background: #6c757d;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .order-number-badge {
+            background: #2c3e50;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .order-number-badge.parada { background: #d97706; }
+
+        .order-client {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1e293b;
+        }
+        .order-client small {
+            font-weight: 500;
+            font-size: 13px;
+            color: #64748b;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 14px;
+            font-size: 13px;
+            color: #334155;
+            margin: 8px 0;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        .order-item.parada-card .order-details {
+            background: #fef3c7;
+        }
+        .order-details .label {
+            font-weight: 700;
+            color: #64748b;
+            font-size: 10.5px;
+            text-transform: uppercase;
+        }
+        .order-details .value { font-weight: 500; }
+        .order-details .value.address { font-size: 12.5px; word-break: break-word; }
+        .order-details .full-width { grid-column: 1/-1; }
+
+        .btn-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 5px;
+            padding: 5px 10px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .btn-tel {
+            color: #0284c7;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .presenteado-info {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 3px solid #2196f3;
+        }
+        .presenteado-info .label { font-size: 10px; color: #1565c0; }
+        .presenteado-info .value { font-size: 13px; color: #0d47a1; font-weight: 500; }
+
+        .order-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .order-actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .order-actions .form-group { flex: 1; min-width: 170px; }
+        .order-actions .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        .order-actions .form-group input,
+        .order-actions .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Roboto', sans-serif;
+            background: white;
+        }
+        .order-actions .form-group input:focus,
+        .order-actions .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .order-actions .form-group textarea {
+            resize: vertical;
+            min-height: 48px;
+            max-height: 90px;
+        }
+
+        .photo-section {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn-photo {
+            padding: 9px 14px;
+            background: #9c27b0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-photo.has-photo { background: #16a34a; }
+
+        .photo-preview { display: none; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .photo-preview.active { display: flex; }
+        .photo-preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 2px solid #cbd5e1; }
+
+        .photo-label { font-size: 11px; font-weight: 600; color: #64748b; }
+        .photo-required { color: #dc2626; font-weight: 700; }
+
+        .btn-confirm {
+            padding: 12px 22px;
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-confirm.parada {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+        }
+
+        .no-orders { text-align: center; padding: 35px 20px; color: #6c757d; }
+        .no-orders .icon { font-size: 40px; display: block; margin-bottom: 10px; }
+
+        .loading-spinner { text-align: center; padding: 30px; display: none; }
+        .loading-spinner.active { display: block; }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .status-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 13px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+            z-index: 1500;
+            display: none;
+            max-width: 340px;
+            font-weight: 500;
+            font-size: 13.5px;
+        }
+        .status-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .status-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .status-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+
+        /* Modal de salvamento */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.72);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px 26px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .modal-box .modal-icon { font-size: 46px; display: block; margin-bottom: 12px; }
+        .modal-box .modal-icon.spinning { animation: spin 1s linear infinite; }
+        .modal-box h3 { font-size: 19px; color: #1e293b; margin-bottom: 8px; }
+        .modal-box p { font-size: 14px; color: #475569; line-height: 1.5; }
+        .modal-box .modal-sub { font-size: 12.5px; color: #64748b; margin-top: 8px; }
+        .modal-box .btn-modal-close {
+            margin-top: 18px;
+            padding: 10px 28px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+        .modal-box .btn-modal-close.show { display: inline-block; }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .container { padding: 18px 12px; }
+            .order-details { grid-template-columns: 1fr; }
+            .user-info { flex-direction: column; align-items: stretch; }
+            .user-info .actions-group { justify-content: center; }
+        }
+
+        /* Impressão Roteiro */
+        .print-container { display: none; background: white; padding: 20px; }
+        .print-container.active { display: block; }
+        .print-header { text-align: center; margin-bottom: 16px; border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        .print-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 14px; }
+        .print-table th { background: #2c3e50; color: white; padding: 7px 6px; text-align: left; font-size: 10px; text-transform: uppercase; border: 1px solid #2c3e50; }
+        .print-table td { padding: 6px; border: 1px solid #cbd5e1; vertical-align: top; font-size: 10px; }
+        .print-rota-title { font-size: 13px; font-weight: 700; color: #0284c7; margin: 12px 0 6px 0; }
+        .presenteado-destacado { background: #fff3cd; padding: 2px 5px; border-radius: 4px; font-weight: 700; color: #856404; display: inline-block; }
+        .print-footer { margin-top: 15px; padding-top: 10px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 10px; color: #64748b; }
+
+        @media print {
+            body * { visibility: hidden !important; }
+            .print-container, .print-container * { visibility: visible !important; }
+            .print-container { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; padding: 12px !important; background: white !important; }
+            @page { size: landscape; margin: 10mm; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-area">
+            <h1>🚚 <span>Gestor</span> de Entregas</h1>
+            <p>Rotas, entregas e paradas em tempo real</p>
+        </div>
+
+        <div id="loginArea" class="login-area">
+            <div class="login-title">🔐 Acesso Restrito</div>
+            <div class="login-sub">Selecione seu nome e digite sua senha</div>
+            <select id="entregadorSelect">
+                <option value="">Selecione um entregador...</option>
+                <option value="Hugo">Hugo</option>
+                <option value="Carol">Carol</option>
+                <option value="Herley">Herley</option>
+                <option value="Taylor">Taylor</option>
+                <option value="Royler">Royler</option>
+            </select>
+            <br>
+            <input type="password" id="senhaInput" placeholder="Digite sua senha" maxlength="4">
+            <br>
+            <button onclick="fazerLogin()">🔓 Entrar</button>
+            <div class="login-error" id="loginError">❌ Senha incorreta! Tente novamente.</div>
+        </div>
+
+        <div id="entregadorArea" class="hidden">
+            <div class="user-info">
+                <div class="user-name">
+                    <span id="entregadorNome">👤 Nome</span>
+                    <span class="live-badge" id="liveBadge">🟢 Ao vivo</span>
+                </div>
+                <div class="actions-group">
+                    <button class="btn-top btn-refresh-top" onclick="carregarRotas(true)">🔄 Atualizar</button>
+                    <button class="btn-top btn-print" onclick="imprimirRoteiro()">🖨️ Imprimir Roteiro</button>
+                    <button class="btn-top logout-btn" onclick="logout()">🚪 Sair</button>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <div class="search-input-group">
+                    <select id="filtroDataSelect" onchange="filtrarPedidos()">
+                        <option value="hoje_futuro">📅 Hoje e Próximas</option>
+                        <option value="hoje">📅 Apenas Hoje</option>
+                        <option value="todas">📅 Todas as Datas</option>
+                    </select>
+                    <input type="text" id="searchInput" placeholder="Buscar por nome, endereço ou 4 últimos dígitos..." oninput="filtrarPedidos()" autocomplete="off">
+                </div>
+                <div class="search-hint">As entregas e paradas aparecem organizadas por Rota (1ª, 2ª, 3ª...)</div>
+            </div>
+
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p style="color:#6c757d;font-size:14px;">Carregando suas rotas...</p>
+            </div>
+
+            <div id="ordersContainer">
+                <div id="ordersList"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2026 Mundo Carol - Gestor de Entregas</p>
+        </div>
+    </div>
+
+    <!-- CONTAINER DE IMPRESSÃO -->
+    <div class="print-container" id="printContainer">
+        <div class="print-header">
+            <h2>📋 ROTEIRO DE ENTREGAS E PARADAS</h2>
+            <div style="font-size:13px;color:#475569;">Entregador: <strong id="printEntregadorNome"></strong> — Emitido em: <span id="printDataHora"></span></div>
+        </div>
+        <div id="printRotasBody"></div>
+        <div class="print-footer">
+            <strong id="printTotalEntregas">Total de pontos: 0</strong>
+        </div>
+    </div>
+
+    <!-- MODAL DE CARREGAMENTO E SALVAMENTO -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box loading" id="modalBox">
+            <span class="modal-icon spinning" id="modalIcon">⏳</span>
+            <h3 id="modalTitle">Salvando...</h3>
+            <p id="modalMessage">Aguarde enquanto processamos sua confirmação.</p>
+            <p class="modal-sub" id="modalSub"><strong>⚠️ IMPORTANTE:</strong> Não feche nem atualize esta página até concluir.</p>
+            <button class="btn-modal-close" id="modalCloseBtn" onclick="fecharModal()">OK</button>
+        </div>
+    </div>
+
+    <div class="status-notification" id="statusNotification"></div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+
+    <script>
+        // ============================================================
+        // CONFIGURAÇÕES (APPS SCRIPT MANTIDO INTACTO + NOVO SUPABASE)
+        // ============================================================
+        var API_PRINCIPAL_URL = 'https://script.google.com/macros/s/AKfycby4KR-tUMGiO8r6W5g2YTuqsOAAhP7SFqv4UznPAC8JJx9dQlQ9gzpB0pq3hpnxE-Qt/exec';
+        var API_FOTOS_URL = 'https://script.google.com/macros/s/AKfycbx5dTGK5UXW0guy5ITaaT_I3nh9vfMRqUaMqM1Tm7iGwdVU0RMtTL1S06a-yQ3Odym3jg/exec';
+        var DRIVE_FOLDER_ID = '1QCEf3WL_ilOEKvdWrjamtJDBSytwTGzv';
+
+        var OP_SUPABASE_URL = 'https://cwtinzjbjffilxuglufw.supabase.co';
+        var OP_SUPABASE_KEY = 'sb_publishable_dRtQpDoA5HPPPCpIEzpL5w_NEk3z-G_';
+        var supabaseOperacao = window.supabase.createClient(OP_SUPABASE_URL, OP_SUPABASE_KEY);
+
+        var ENTREGADORES = {
+            'hugo': '1234',
+            'carol': '4567',
+            'herley': '7890',
+            'taylor': '9876',
+            'royler': '8520'
+        };
+
+        // ============================================================
+        // ESTADO GLOBAL
+        // ============================================================
+        var entregadorAtual = '';
+        var isLoggedIn = false;
+        var myRotas = [];
+        var myItensByRota = {};
+        var photosByItem = {}; // { [itemId]: { foto1: base64, foto2: base64 } }
+        var realtimeChannel = null;
+        var isUploadingNow = false;
+
+        // ============================================================
+        // UTILITÁRIOS
+        // ============================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizarTexto(texto) {
+            if (!texto) return '';
+            return String(texto).toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function parseDateBR(dateStr) {
+            if (!dateStr) return null;
+            var clean = String(dateStr).trim().split(' - ')[0] || '';
+            var parts = clean.split('/');
+            if (parts.length !== 3) return null;
+            var d = parseInt(parts[0], 10);
+            var m = parseInt(parts[1], 10) - 1;
+            var y = parseInt(parts[2], 10);
+            if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
+            return new Date(y < 100 ? 2000 + y : y, m, d);
+        }
+
+        function isHoje(dateStr) {
+            var dt = parseDateBR(dateStr);
+            if (!dt) return false;
+            var hoje = new Date(); hoje.setHours(0,0,0,0);
+            dt.setHours(0,0,0,0);
+            return dt.getTime() === hoje.getTime();
+        }
+
+        function isHojeOuFuturo(dateStr) {
+            var dt = parseDateBR(dateStr);
+            if (!dt) return false;
+            var hoje = new Date(); hoje.setHours(0,0,0,0);
+            dt.setHours(0,0,0,0);
+            return dt.getTime() >= hoje.getTime();
+        }
+
+        function maskPhone(phone) {
+            if (!phone) return '';
+            var clean = String(phone).replace(/\D/g, '');
+            if (clean.length === 11) return '(' + clean.substring(0,2) + ') ' + clean.substring(2,7) + '-' + clean.substring(7,11);
+            if (clean.length === 10) return '(' + clean.substring(0,2) + ') ' + clean.substring(2,6) + '-' + clean.substring(6,10);
+            return phone;
+        }
+
+        function gerarNomeArquivo(comprador, tipo, data, horario) {
+            var nomeLimpo = String(comprador || 'Cliente').replace(/[^a-zA-ZÀ-ÿ\s]/g, '').trim().replace(/\s+/g, '_') || 'Cliente';
+            var dataFormatada = String(data).replace(/\//g, '-');
+            var horarioFormatado = String(horario).replace(':', '-');
+            return nomeLimpo + '_' + dataFormatada + '_' + horarioFormatado + '_' + tipo;
+        }
+
+        function showNotification(message, type) {
+            type = type || 'info';
+            var notification = document.getElementById('statusNotification');
+            notification.className = 'status-notification status-' + type;
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(function() { notification.style.display = 'none'; }, 4000);
+        }
+
+        function showLoading(active) {
+            document.getElementById('loadingSpinner').classList.toggle('active', Boolean(active));
+        }
+
+        // ============================================================
+        // MODAL
+        // ============================================================
+        function abrirModal(tipo, titulo, mensagem, subMensagem) {
+            var overlay = document.getElementById('modalOverlay');
+            var box = document.getElementById('modalBox');
+            var icon = document.getElementById('modalIcon');
+            var title = document.getElementById('modalTitle');
+            var msg = document.getElementById('modalMessage');
+            var sub = document.getElementById('modalSub');
+            var closeBtn = document.getElementById('modalCloseBtn');
+
+            box.className = 'modal-box ' + tipo;
+            title.textContent = titulo || '';
+            msg.textContent = mensagem || '';
+            sub.innerHTML = subMensagem || '';
+
+            if (tipo === 'loading') {
+                icon.textContent = '⏳';
+                icon.className = 'modal-icon spinning';
+                closeBtn.className = 'btn-modal-close';
+            } else {
+                icon.className = 'modal-icon';
+                icon.textContent = tipo === 'success' ? '✅' : '❌';
+                closeBtn.className = 'btn-modal-close show';
+            }
+            overlay.classList.add('active');
+        }
+
+        function fecharModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // ============================================================
+        // COMPRESSÃO RÁPIDA DE FOTOS (ANTI-LENTIDÃO NO 4G)
+        // ============================================================
+        function comprimirImagem(file, maxDim, qualidade) {
+            maxDim = maxDim || 1280;
+            qualidade = qualidade || 0.72;
+            return new Promise(function(resolve, reject) {
+                var reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = function(ev) {
+                    var img = new Image();
+                    img.onerror = reject;
+                    img.onload = function() {
+                        var w = img.width;
+                        var h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                        }
+                        var canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        var ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', qualidade));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function abrirCamera(tipo, itemId) {
+            var input = document.getElementById('photoInput');
+            input.dataset.tipo = tipo;
+            input.dataset.itemid = String(itemId);
+            input.click();
+        }
+
+        document.getElementById('photoInput').addEventListener('change', async function(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            var tipo = this.dataset.tipo;
+            var itemId = this.dataset.itemid;
+            e.target.value = '';
+
+            try {
+                showNotification('⏳ Preparando foto...', 'info');
+                var base64 = await comprimirImagem(file, 1280, 0.72);
+                if (!photosByItem[itemId]) photosByItem[itemId] = {};
+                photosByItem[itemId][tipo] = base64;
+
+                var prevContainer = document.getElementById('photoPreview_' + itemId);
+                var imgEl = document.getElementById(tipo + 'Preview_' + itemId);
+                var btnEl = document.getElementById(tipo + 'Btn_' + itemId);
+                var statusEl = document.getElementById(tipo + 'Status_' + itemId);
+
+                if (imgEl) { imgEl.src = base64; imgEl.style.display = 'block'; }
+                if (prevContainer) { prevContainer.classList.add('active'); }
+                if (btnEl) {
+                    btnEl.classList.add('has-photo');
+                    btnEl.textContent = tipo === 'foto1' ? '📸 Cesta ✓' : '📸 Fachada ✓';
+                }
+                if (statusEl) {
+                    statusEl.textContent = tipo === 'foto1' ? '✅ Foto da cesta pronta' : '✅ Foto da fachada pronta';
+                    statusEl.style.color = '#16a34a';
+                }
+                showNotification('📸 Foto capturada e otimizada!', 'success');
+            } catch (err) {
+                showNotification('❌ Erro ao processar foto: ' + err.message, 'error');
+            }
+        });
+
+        // ============================================================
+        // LOGIN / LOGOUT
+        // ============================================================
+        function fazerLogin() {
+            var nome = document.getElementById('entregadorSelect').value;
+            var senha = document.getElementById('senhaInput').value;
+
+            if (!nome) { showNotification('❌ Selecione um entregador!', 'error'); return; }
+            if (!senha) { showNotification('❌ Digite sua senha!', 'error'); return; }
+
+            var nomeNormalizado = normalizarTexto(nome);
+            if (ENTREGADORES[nomeNormalizado] && ENTREGADORES[nomeNormalizado] === senha) {
+                isLoggedIn = true;
+                entregadorAtual = nome;
+                localStorage.setItem('entregadorLogado', nome);
+                document.getElementById('loginArea').classList.add('hidden');
+                document.getElementById('entregadorArea').classList.remove('hidden');
+                document.getElementById('entregadorNome').textContent = '👤 ' + nome;
+                document.getElementById('loginError').style.display = 'none';
+                showNotification('✅ Bem-vindo, ' + nome + '!', 'success');
+                iniciarRealtime();
+                carregarRotas(true);
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                showNotification('❌ Senha incorreta!', 'error');
+            }
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            entregadorAtual = '';
+            photosByItem = {};
+            localStorage.removeItem('entregadorLogado');
+            if (realtimeChannel) {
+                supabaseOperacao.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+            document.getElementById('entregadorArea').classList.add('hidden');
+            document.getElementById('loginArea').classList.remove('hidden');
+            document.getElementById('senhaInput').value = '';
+            document.getElementById('entregadorSelect').value = '';
+            document.getElementById('ordersList').innerHTML = '';
+            showNotification('🔓 Logout realizado', 'info');
+        }
+
+        // ============================================================
+        // CARREGAR ROTAS DO NOVO SUPABASE (RÁPIDO E LEVE)
+        // ============================================================
+        async function carregarRotas(mostrarSpinner) {
+            if (!isLoggedIn || isUploadingNow) return;
+            if (mostrarSpinner) showLoading(true);
+            try {
+                var { data: rotas, error: errR } = await supabaseOperacao
+                    .from('rotas')
+                    .select('*')
+                    .order('numero_rota', { ascending: true });
+                if (errR) throw errR;
+
+                var nomeNorm = normalizarTexto(entregadorAtual);
+                myRotas = (rotas || []).filter(function(r) {
+                    return normalizarTexto(r.entregador) === nomeNorm;
+                });
+
+                myRotas.sort(function(a, b) {
+                    var dtA = parseDateBR(a.data_rota);
+                    var dtB = parseDateBR(b.data_rota);
+                    var tA = dtA ? dtA.getTime() : 0;
+                    var tB = dtB ? dtB.getTime() : 0;
+                    if (tA !== tB) return tA - tB;
+                    return (a.numero_rota || 0) - (b.numero_rota || 0);
+                });
+
+                myItensByRota = {};
+                if (myRotas.length > 0) {
+                    var rotaIds = myRotas.map(function(r) { return r.id; });
+                    var { data: itens, error: errI } = await supabaseOperacao
+                        .from('rota_itens')
+                        .select('*')
+                        .in('rota_id', rotaIds)
+                        .order('ordem', { ascending: true });
+                    if (errI) throw errI;
+                    (itens || []).forEach(function(it) {
+                        if (!myItensByRota[it.rota_id]) myItensByRota[it.rota_id] = [];
+                        myItensByRota[it.rota_id].push(it);
+                    });
+                }
+
+                filtrarPedidos();
+            } catch (e) {
+                console.error('Erro ao carregar rotas:', e);
+                showNotification('❌ Erro ao carregar rotas: ' + e.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function iniciarRealtime() {
+            if (realtimeChannel) {
+                supabaseOperacao.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+            realtimeChannel = supabaseOperacao
+                .channel('entregador-rotas-' + normalizarTexto(entregadorAtual))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'rotas' }, function() {
+                    if (!isUploadingNow && Object.keys(photosByItem).length === 0) carregarRotas(false);
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'rota_itens' }, function() {
+                    if (!isUploadingNow && Object.keys(photosByItem).length === 0) carregarRotas(false);
+                })
+                .subscribe();
+        }
+
+        // ============================================================
+        // FILTRAR E RENDERIZAR POR ROTAS
+        // ============================================================
+        function getRotasVisiveis() {
+            var filtroData = document.getElementById('filtroDataSelect').value;
+            var query = normalizarTexto(document.getElementById('searchInput').value);
+
+            return myRotas.filter(function(rota) {
+                if (filtroData === 'hoje' && !isHoje(rota.data_rota)) return false;
+                if (filtroData === 'hoje_futuro' && !isHojeOuFuturo(rota.data_rota)) return false;
+                return true;
+            }).map(function(rota) {
+                var itens = myItensByRota[rota.id] || [];
+                if (query) {
+                    itens = itens.filter(function(it) {
+                        var texto = normalizarTexto([
+                            it.cliente_nome, it.presenteado_nome, it.endereco,
+                            it.parada_titulo, it.parada_descricao, it.produto, it.numero_pedido
+                        ].join(' '));
+                        var tel1 = String(it.cliente_telefone || '').replace(/\D/g, '');
+                        var tel2 = String(it.presenteado_telefone || '').replace(/\D/g, '');
+                        return texto.indexOf(query) !== -1 || tel1.slice(-4) === query || tel2.slice(-4) === query || tel1.indexOf(query) !== -1;
+                    });
+                }
+                return { rota: rota, itens: itens };
+            }).filter(function(grupo) {
+                return grupo.itens.length > 0 || !query;
+            });
+        }
+
+        function filtrarPedidos() {
+            renderizarRotas(getRotasVisiveis());
+        }
+
+        function renderizarRotas(grupos) {
+            var container = document.getElementById('ordersList');
+            if (!grupos || grupos.length === 0) {
+                container.innerHTML =
+                    '<div class="no-orders">' +
+                        '<span class="icon">📭</span>' +
+                        '<h3>Nenhuma rota encontrada</h3>' +
+                        '<p>Aguarde o painel liberar uma rota para você</p>' +
+                    '</div>';
+                return;
+            }
+
+            var html = '';
+            grupos.forEach(function(grupo) {
+                var rota = grupo.rota;
+                var itens = grupo.itens;
+                var concluidos = itens.filter(function(i) { return i.status === 'concluido' || i.status === 'problema'; }).length;
+
+                html += '<div class="rota-group">' +
+                    '<div class="rota-group-header">' +
+                        '<div class="rota-group-title">🚚 ' + rota.numero_rota + 'ª Rota — ' + escapeHtml(rota.data_rota) + '</div>' +
+                        '<div class="rota-group-meta">' + concluidos + ' / ' + itens.length + ' concluídos</div>' +
+                    '</div>' +
+                    (rota.observacoes ? '<div class="rota-group-obs">📝 <strong>Obs. da Rota:</strong> ' + escapeHtml(rota.observacoes) + '</div>' : '') +
+                    '<div class="orders-list">';
+
+                if (itens.length === 0) {
+                    html += '<div style="text-align:center;color:#64748b;padding:15px;">Rota sem itens</div>';
+                } else {
+                    itens.forEach(function(it) {
+                        html += renderItemCard(rota, it);
+                    });
+                }
+
+                html += '</div></div>';
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderItemCard(rota, it) {
+            var isCompleted = it.status === 'concluido' || it.status === 'problema';
+            var isParada = it.tipo === 'parada';
+            var ordemStr = '#' + String(it.ordem).padStart(2, '0');
+            var mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.endereco || '');
+
+            var statusInfo = '';
+            if (isCompleted) {
+                if (it.status === 'problema') {
+                    statusInfo = '⚠️ Problema (' + escapeHtml(it.hora_conclusao || '') + '): ' + escapeHtml(it.problema || '') + (it.recebedor ? ' — ' + escapeHtml(it.recebedor) : '');
+                } else {
+                    statusInfo = '✅ ' + (isParada ? 'Parada concluída' : 'Recebido por ' + escapeHtml(it.recebedor || '')) + ' às ' + escapeHtml(it.hora_conclusao || '');
+                }
+            }
+
+            var savedPhotos = photosByItem[it.id] || {};
+            var hasF1 = Boolean(savedPhotos.foto1);
+            var hasF2 = Boolean(savedPhotos.foto2);
+
+            if (isParada) {
+                return '<div class="order-item parada-card' + (isCompleted ? ' completed' : '') + '">' +
+                    '<div class="order-header">' +
+                        '<div class="order-client">📍 PARADA EXTRA: ' + escapeHtml(it.parada_titulo || 'Parada') + '</div>' +
+                        '<div style="display:flex;align-items:center;gap:6px;">' +
+                            '<span class="order-number-badge parada">' + ordemStr + '</span>' +
+                            '<span class="completed-badge">✅ Concluída</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="order-details">' +
+                        '<div class="full-width">' +
+                            '<div class="label">📍 Endereço</div>' +
+                            '<div class="value address">' + escapeHtml(it.endereco || '') + '</div>' +
+                            (it.endereco ? '<a class="btn-map" href="' + mapsUrl + '" target="_blank">🗺️ Abrir Mapa</a>' : '') +
+                        '</div>' +
+                        '<div class="full-width">' +
+                            '<div class="label">📦 O que pegar / fazer</div>' +
+                            '<div class="value">' + escapeHtml(it.parada_descricao || '') + '</div>' +
+                        '</div>' +
+                        (it.observacoes ? '<div class="full-width"><div class="label">📝 Observações</div><div class="value">' + escapeHtml(it.observacoes) + '</div></div>' : '') +
+                        (isCompleted ? '<div class="full-width"><div class="label">📋 Status</div><div class="value">' + statusInfo + '</div></div>' : '') +
+                    '</div>' +
+                    (!isCompleted ?
+                    '<div class="order-actions">' +
+                        '<div class="form-group">' +
+                            '<label>📝 Observação / Quem atendeu (opcional)</label>' +
+                            '<input type="text" id="paradaObsInput_' + it.id + '" placeholder="Ex: Peguei tudo certinho com João">' +
+                        '</div>' +
+                        '<button class="btn-confirm parada" onclick="confirmarParada(' + it.id + ')">✅ Confirmar Parada Concluída</button>' +
+                    '</div>' : '') +
+                '</div>';
+            }
+
+            // ENTREGA NORMAL
+            var telCliente = it.cliente_telefone ? maskPhone(it.cliente_telefone) : '';
+            var telPres = it.presenteado_telefone ? maskPhone(it.presenteado_telefone) : '';
+
+            return '<div class="order-item' + (isCompleted ? ' completed' : '') + '">' +
+                '<div class="order-header">' +
+                    '<div class="order-client">' +
+                        escapeHtml(it.cliente_nome || 'Cliente') +
+                        (telCliente ? '<small><a class="btn-tel" href="tel:' + escapeHtml(it.cliente_telefone) + '">📞 ' + escapeHtml(telCliente) + '</a></small>' : '') +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                        '<span class="order-number-badge">' + ordemStr + '</span>' +
+                        '<span class="completed-badge">✅ Concluído</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="order-details">' +
+                    '<div><div class="label">📅 Data</div><div class="value">' + escapeHtml(it.data_entrega || rota.data_rota) + '</div></div>' +
+                    '<div><div class="label">⏰ Horário</div><div class="value">' + escapeHtml(it.horario_entrega || 'Sem horário') + '</div></div>' +
+                    '<div class="full-width"><div class="label">📦 Produto</div><div class="value">' + escapeHtml(it.produto || '') + '</div></div>' +
+                    '<div class="full-width">' +
+                        '<div class="label">📍 Endereço</div>' +
+                        '<div class="value address">' + escapeHtml(it.endereco || 'Retirada / Não informado') + '</div>' +
+                        (it.referencia ? '<div style="font-size:11.5px;color:#475569;margin-top:2px;">Ref: ' + escapeHtml(it.referencia) + '</div>' : '') +
+                        (it.endereco && it.endereco.indexOf('RETIRADA') === -1 ? '<a class="btn-map" href="' + mapsUrl + '" target="_blank">🗺️ Abrir Mapa</a>' : '') +
+                    '</div>' +
+                    (it.presenteado_nome ?
+                    '<div class="full-width"><div class="presenteado-info">' +
+                        '<div class="label">🎁 Presenteado</div>' +
+                        '<div class="value">' + escapeHtml(it.presenteado_nome) + (telPres ? ' — <a class="btn-tel" href="tel:' + escapeHtml(it.presenteado_telefone) + '">' + escapeHtml(telPres) + '</a>' : '') + '</div>' +
+                    '</div></div>' : '') +
+                    (isCompleted ?
+                    '<div class="full-width"><div class="label">📋 Status</div><div class="value">' + statusInfo + '</div>' +
+                    (Array.isArray(it.fotos_json) && it.fotos_json.length > 0 ? '<div style="margin-top:4px;font-size:11.5px;color:#16a34a;">📸 ' + it.fotos_json.length + ' foto(s) salva(s)</div>' : '') +
+                    '</div>' : '') +
+                '</div>' +
+                (!isCompleted ?
+                '<div class="order-actions">' +
+                    '<div>' +
+                        '<label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;">📸 Fotos da entrega</label>' +
+                        '<div class="photo-section">' +
+                            '<button type="button" class="btn-photo ' + (hasF1 ? 'has-photo' : '') + '" id="foto1Btn_' + it.id + '" onclick="abrirCamera(\'foto1\', ' + it.id + ')">' + (hasF1 ? '📸 Cesta ✓' : '📸 Cesta') + '</button>' +
+                            '<span class="photo-label">(Opcional)</span>' +
+                            '<button type="button" class="btn-photo ' + (hasF2 ? 'has-photo' : '') + '" id="foto2Btn_' + it.id + '" onclick="abrirCamera(\'foto2\', ' + it.id + ')">' + (hasF2 ? '📸 Fachada ✓' : '📸 Fachada') + '</button>' +
+                            '<span class="photo-label photo-required">*Obrigatória</span>' +
+                        '</div>' +
+                        '<div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;">' +
+                            '<span id="foto1Status_' + it.id + '" style="font-size:11px;color:' + (hasF1 ? '#16a34a' : '#64748b') + ';">' + (hasF1 ? '✅ Foto da cesta pronta' : 'Opcional') + '</span>' +
+                            '<span id="foto2Status_' + it.id + '" style="font-size:11px;color:' + (hasF2 ? '#16a34a' : '#dc2626') + ';font-weight:600;">' + (hasF2 ? '✅ Foto da fachada pronta' : '⚠️ Obrigatória') + '</span>' +
+                        '</div>' +
+                        '<div class="photo-preview ' + ((hasF1 || hasF2) ? 'active' : '') + '" id="photoPreview_' + it.id + '">' +
+                            '<img id="foto1Preview_' + it.id + '" src="' + (hasF1 ? savedPhotos.foto1 : '') + '" style="display:' + (hasF1 ? 'block' : 'none') + ';">' +
+                            '<img id="foto2Preview_' + it.id + '" src="' + (hasF2 ? savedPhotos.foto2 : '') + '" style="display:' + (hasF2 ? 'block' : 'none') + ';">' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="order-actions-row">' +
+                        '<div class="form-group">' +
+                            '<label>👤 Quem recebeu? *</label>' +
+                            '<input type="text" id="recebedorInput_' + it.id + '" placeholder="Nome de quem recebeu">' +
+                        '</div>' +
+                        '<div class="form-group">' +
+                            '<label>⚠️ Problema na entrega? (opcional)</label>' +
+                            '<textarea id="problemaInput_' + it.id + '" placeholder="Descreva se houve problema..."></textarea>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button class="btn-confirm" onclick="confirmarEntrega(' + rota.id + ', ' + it.id + ')">✅ Confirmar Entrega</button>' +
+                '</div>' : '') +
+            '</div>';
+        }
+
+        // ============================================================
+        // CONFIRMAR ENTREGA E PARADA (NOVO SUPABASE + ESPELHO DRIVE/SHEETS)
+        // ============================================================
+        async function salvarFotosDrive(linhaRef, comprador, entregador, horario, dataEntrega, endereco, quemRecebeu, status, fotosObj) {
+            try {
+                var formData = new FormData();
+                formData.append('senha', '562938');
+                formData.append('tipo', 'salvar_fotos');
+                formData.append('linha', linhaRef);
+                formData.append('entregador', entregador);
+                formData.append('horario', horario);
+                formData.append('cliente', comprador || '');
+                formData.append('endereco', endereco || '');
+                formData.append('quem_recebeu', quemRecebeu || '');
+                formData.append('status', status || 'CONCLUIDA');
+                formData.append('data_entrega', dataEntrega || new Date().toLocaleDateString('pt-BR'));
+                formData.append('pasta_id', DRIVE_FOLDER_ID);
+
+                var dataAtual = new Date().toLocaleDateString('pt-BR');
+                if (fotosObj.foto1) {
+                    formData.append('foto1', fotosObj.foto1);
+                    formData.append('nome_foto1', gerarNomeArquivo(comprador, 'cesta', dataAtual, horario) + '.jpg');
+                }
+                if (fotosObj.foto2) {
+                    formData.append('foto2', fotosObj.foto2);
+                    formData.append('nome_foto2', gerarNomeArquivo(comprador, 'fachada', dataAtual, horario) + '.jpg');
+                }
+
+                var response = await fetch(API_FOTOS_URL, { method: 'POST', body: formData });
+                var result = await response.json();
+                if (result && result.success) return result.fotos || [];
+                return [];
+            } catch (error) {
+                console.error('Erro ao salvar fotos no Drive:', error);
+                return [];
+            }
+        }
+
+        async function saveToSpreadsheet(payload) {
+            try {
+                var formData = new FormData();
+                formData.append('senha', '562938');
+                Object.keys(payload).forEach(function(key) {
+                    if (payload[key] !== null && payload[key] !== undefined) {
+                        formData.append(key, typeof payload[key] === 'object' ? JSON.stringify(payload[key]) : payload[key]);
+                    }
+                });
+                await fetch(API_PRINCIPAL_URL, { method: 'POST', mode: 'no-cors', body: formData });
+                return { success: true };
+            } catch (e) {
+                return { success: false, message: e.message };
+            }
+        }
+
+        async function confirmarEntrega(rotaId, itemId) {
+            var rota = myRotas.find(function(r) { return r.id === rotaId; });
+            var item = (myItensByRota[rotaId] || []).find(function(i) { return i.id === itemId; });
+            if (!rota || !item) { showNotification('❌ Item não encontrado!', 'error'); return; }
+
+            var fotos = photosByItem[itemId] || {};
+            if (!fotos.foto2) {
+                showNotification('❌ A Foto da Fachada é OBRIGATÓRIA!', 'error');
+                return;
+            }
+
+            var recInput = document.getElementById('recebedorInput_' + itemId);
+            var probInput = document.getElementById('problemaInput_' + itemId);
+            var recebedor = (recInput ? recInput.value : '').trim();
+            var problema = (probInput ? probInput.value : '').trim();
+
+            if (!recebedor) {
+                showNotification('❌ Digite o nome de quem recebeu!', 'error');
+                if (recInput) recInput.focus();
+                return;
+            }
+
+            var now = new Date();
+            var horario = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            var ordemStr = String(item.ordem).padStart(2, '0');
+            var novoValor = rota.entregador + ' ' + ordemStr + ' [R' + rota.numero_rota + '] - ' + recebedor + ' ' + horario;
+            if (problema) novoValor += ' (Problema: ' + problema + ')';
+
+            if (!confirm('Confirmar entrega #' + ordemStr + ' (' + (item.cliente_nome || 'Cliente') + ') para ' + recebedor + '?')) return;
+
+            isUploadingNow = true;
+            abrirModal('loading', 'Salvando entrega...', 'Enviando fotos otimizadas e registrando baixa.', '<strong>⚠️ IMPORTANTE:</strong> Aguarde a confirmação.');
+
+            try {
+                var linhaRef = item.origem === 'sheets' && item.sheet_row ? item.sheet_row : ('M' + (item.manual_id || item.id));
+                var fotosUrls = await salvarFotosDrive(
+                    linhaRef,
+                    item.cliente_nome || 'Cliente',
+                    rota.entregador,
+                    horario,
+                    item.data_entrega || rota.data_rota,
+                    item.endereco || '',
+                    recebedor,
+                    problema ? 'PROBLEMA' : 'CONCLUIDA',
+                    fotos
+                );
+
+                // 1) Atualiza no Novo Supabase (instantâneo para o Painel e Relatório)
+                var { error: errUp } = await supabaseOperacao
+                    .from('rota_itens')
+                    .update({
+                        status: problema ? 'problema' : 'concluido',
+                        recebedor: recebedor,
+                        problema: problema || null,
+                        hora_conclusao: horario,
+                        fotos_json: fotosUrls,
+                        concluido_em: new Date().toISOString()
+                    })
+                    .eq('id', item.id);
+                if (errUp) throw errUp;
+
+                // 2) Espelha na planilha (Sheets) ou entrega manual
+                if (item.origem === 'sheets' && item.sheet_row) {
+                    await saveToSpreadsheet({
+                        senha: '562938',
+                        linha: item.sheet_row,
+                        tipo: 'entregador',
+                        entregador: novoValor,
+                        atualizacoes: { 7: novoValor, 66: JSON.stringify(fotosUrls) }
+                    });
+                } else if (item.origem === 'manual' && item.manual_id) {
+                    await supabaseOperacao.from('entregas_manuais').update({ entregador: novoValor }).eq('id', item.manual_id);
+                }
+
+                delete photosByItem[itemId];
+                isUploadingNow = false;
+                abrirModal('success', '✅ Entrega Confirmada!', 'Baixa registrada com ' + fotosUrls.length + ' foto(s) salva(s).', '');
+                document.getElementById('modalCloseBtn').onclick = function() {
+                    fecharModal();
+                    carregarRotas(true);
+                };
+            } catch (err) {
+                isUploadingNow = false;
+                abrirModal('error', '❌ Erro ao confirmar', err.message || 'Falha de conexão.', 'Tente novamente.');
+                document.getElementById('modalCloseBtn').onclick = fecharModal;
+            }
+        }
+
+        async function confirmarParada(itemId) {
+            var obs = (document.getElementById('paradaObsInput_' + itemId)?.value || '').trim();
+            if (!confirm('Marcar esta Parada Extra como concluída?')) return;
+            var now = new Date();
+            var horario = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            abrirModal('loading', 'Salvando parada...', 'Registrando conclusão da parada.', '');
+            try {
+                var { error } = await supabaseOperacao
+                    .from('rota_itens')
+                    .update({
+                        status: 'concluido',
+                        recebedor: obs || 'Concluída',
+                        hora_conclusao: horario,
+                        concluido_em: new Date().toISOString()
+                    })
+                    .eq('id', itemId);
+                if (error) throw error;
+                abrirModal('success', '✅ Parada Concluída!', 'Parada registrada às ' + horario + '.', '');
+                document.getElementById('modalCloseBtn').onclick = function() {
+                    fecharModal();
+                    carregarRotas(true);
+                };
+            } catch (err) {
+                abrirModal('error', '❌ Erro', err.message, '');
+                document.getElementById('modalCloseBtn').onclick = fecharModal;
+            }
+        }
+
+        // ============================================================
+        // IMPRIMIR ROTEIRO DE ENTREGAS E PARADAS
+        // ============================================================
+        function imprimirRoteiro() {
+            var grupos = getRotasVisiveis();
+            if (!grupos || grupos.length === 0) {
+                showNotification('❌ Nenhuma rota para imprimir!', 'error');
+                return;
+            }
+
+            document.getElementById('printEntregadorNome').textContent = entregadorAtual;
+            document.getElementById('printDataHora').textContent = new Date().toLocaleString('pt-BR');
+
+            var bodyHtml = '';
+            var totalPontos = 0;
+
+            grupos.forEach(function(g) {
+                var rota = g.rota;
+                var itens = g.itens;
+                bodyHtml += '<div class="print-rota-title">🚚 ' + rota.numero_rota + 'ª Rota — ' + escapeHtml(rota.data_rota) +
+                    (rota.observacoes ? ' <span style="font-weight:400;color:#475569;">(Obs: ' + escapeHtml(rota.observacoes) + ')</span>' : '') + '</div>';
+                bodyHtml += '<table class="print-table"><thead><tr>' +
+                    '<th style="width:5%;text-align:center;">#</th>' +
+                    '<th style="width:18%;">Cliente / Parada</th>' +
+                    '<th style="width:29%;">Endereço Completo</th>' +
+                    '<th style="width:20%;">🎁 Presenteado / O que fazer</th>' +
+                    '<th style="width:18%;">Produto / Obs</th>' +
+                    '<th style="width:10%;text-align:center;">Status</th>' +
+                    '</tr></thead><tbody>';
+
+                itens.forEach(function(it) {
+                    totalPontos++;
+                    var isParada = it.tipo === 'parada';
+                    var isComp = it.status === 'concluido' || it.status === 'problema';
+                    var statusTxt = isComp ? '✅ Concluído' : '⏳ Pendente';
+                    if (isParada) {
+                        bodyHtml += '<tr style="background:#fffbeb;">' +
+                            '<td style="text-align:center;font-weight:700;">' + String(it.ordem).padStart(2, '0') + '</td>' +
+                            '<td><strong>📍 PARADA EXTRA</strong><br>' + escapeHtml(it.parada_titulo || '') + '</td>' +
+                            '<td>' + escapeHtml(it.endereco || '') + '</td>' +
+                            '<td>' + escapeHtml(it.parada_descricao || '') + '</td>' +
+                            '<td>' + escapeHtml(it.observacoes || '') + '</td>' +
+                            '<td style="text-align:center;">' + statusTxt + '</td>' +
+                            '</tr>';
+                    } else {
+                        var telCli = it.cliente_telefone ? maskPhone(it.cliente_telefone) : '';
+                        var telPres = it.presenteado_telefone ? maskPhone(it.presenteado_telefone) : '';
+                        bodyHtml += '<tr>' +
+                            '<td style="text-align:center;font-weight:700;">' + String(it.ordem).padStart(2, '0') + '</td>' +
+                            '<td><strong>' + escapeHtml(it.cliente_nome || '') + '</strong>' + (telCli ? '<br><small>' + escapeHtml(telCli) + '</small>' : '') + '</td>' +
+                            '<td>' + escapeHtml(it.endereco || '') + (it.referencia ? '<br><small>Ref: ' + escapeHtml(it.referencia) + '</small>' : '') + '</td>' +
+                            '<td>' + escapeHtml(it.presenteado_nome || '-') + (telPres ? '<br><span class="presenteado-destacado">📱 ' + escapeHtml(telPres) + '</span>' : '') + '</td>' +
+                            '<td>' + escapeHtml(it.produto || '') + (it.horario_entrega ? '<br><small>' + escapeHtml(it.horario_entrega) + '</small>' : '') + '</td>' +
+                            '<td style="text-align:center;">' + statusTxt + '</td>' +
+                            '</tr>';
+                    }
+                });
+                bodyHtml += '</tbody></table>';
+            });
+
+            document.getElementById('printRotasBody').innerHTML = bodyHtml;
+            document.getElementById('printTotalEntregas').textContent = 'Total de pontos: ' + totalPontos;
+
+            var printContainer = document.getElementById('printContainer');
+            printContainer.classList.add('active');
+            setTimeout(function() {
+                window.print();
+                setTimeout(function() { printContainer.classList.remove('active'); }, 1000);
+            }, 250);
+        }
+
+        // ============================================================
+        // INICIALIZAÇÃO AUTOMÁTICA (CORRIGIDA!)
+        // ============================================================
+        function checkSavedLogin() {
+            var saved = localStorage.getItem('entregadorLogado');
+            if (saved && ENTREGADORES[normalizarTexto(saved)]) {
+                entregadorAtual = saved;
+                isLoggedIn = true;
+                document.getElementById('entregadorSelect').value = saved;
+                document.getElementById('loginArea').classList.add('hidden');
+                document.getElementById('entregadorArea').classList.remove('hidden');
+                document.getElementById('entregadorNome').textContent = '👤 ' + saved;
+                iniciarRealtime();
+                carregarRotas(true);
+            } else {
+                localStorage.removeItem('entregadorLogado');
+            }
+        }
+
+        window.addEventListener('beforeunload', function(e) {
+            if (Object.keys(photosByItem).length > 0 || isUploadingNow) {
+                e.preventDefault();
+                e.returnValue = 'Você tem fotos ainda não confirmadas.';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSavedLogin();
+            document.getElementById('senhaInput').addEventListener('keyup', function(e) {
+                if (e.keyCode === 13 || e.key === 'Enter') fazerLogin();
+            });
+        });
+    </script>
+</body>
+</html>
