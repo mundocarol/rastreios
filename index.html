@@ -16,7 +16,6 @@
             --text-secondary: #475569;
             --text-muted: #94a3b8;
             --border-color: #e2e8f0;
-            --border-focus: #e11d48;
 
             --brand-primary: #e11d48;
             --brand-hover: #be123c;
@@ -83,7 +82,6 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            text-decoration: none;
             color: var(--text-primary);
         }
 
@@ -170,10 +168,29 @@
             margin-bottom: 24px;
         }
 
+        .buyer-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--info-text);
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 14px;
+        }
+
+        .buyer-notice svg {
+            flex-shrink: 0;
+            color: var(--info-accent);
+        }
+
         .search-tabs {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
             background: var(--bg-subtle);
             padding: 4px;
             border-radius: var(--radius-md);
@@ -185,17 +202,18 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 10px 14px;
+            gap: 7px;
+            padding: 10px 10px;
             border: none;
             border-radius: 9px;
             background: transparent;
             color: var(--text-secondary);
             font-family: inherit;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .search-tab:hover:not(.active) {
@@ -291,13 +309,54 @@
             cursor: not-allowed;
         }
 
+        /* ===== INTERNATIONAL TOGGLE ===== */
+        .intl-toggle-row {
+            margin-top: 12px;
+            display: flex;
+        }
+
+        .intl-toggle-row.hidden {
+            display: none;
+        }
+
+        .intl-checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 13px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .intl-checkbox-label:hover {
+            border-color: #cbd5e1;
+            color: var(--text-primary);
+        }
+
+        .intl-checkbox-label.checked {
+            background: var(--brand-soft);
+            border-color: #fecdd3;
+            color: var(--brand-primary);
+        }
+
+        .intl-checkbox-label input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--brand-primary);
+            cursor: pointer;
+        }
+
         .search-hint {
             margin-top: 10px;
             font-size: 13px;
             color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
 
         .search-hint strong {
@@ -426,6 +485,25 @@
             to { transform: rotate(360deg); }
         }
 
+        .split-orders-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
+            color: var(--info-text);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .split-orders-banner svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: var(--info-accent);
+        }
+
         /* ===== ORDER CARD ===== */
         .orders-list {
             display: flex;
@@ -449,6 +527,16 @@
             align-items: flex-start;
             gap: 12px;
             flex-wrap: wrap;
+        }
+
+        .buyer-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
         }
 
         .customer-info h2 {
@@ -487,12 +575,30 @@
             gap: 6px;
         }
 
+        .order-id-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
         .order-id-pill {
             font-size: 12px;
             font-weight: 700;
-            color: var(--text-secondary);
+            color: var(--text-primary);
             background: var(--bg-subtle);
             border: 1px solid var(--border-color);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .delivery-part-pill {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--info-text);
+            background: var(--info-bg);
+            border: 1px solid var(--info-border);
             padding: 3px 10px;
             border-radius: 999px;
         }
@@ -689,7 +795,7 @@
             color: #ffffff;
         }
 
-        /* ===== OUTCOME ALERTS (COMPLETED / PROBLEM) ===== */
+        /* ===== OUTCOME ALERTS ===== */
         .outcome-box {
             border-radius: var(--radius-md);
             padding: 16px;
@@ -839,7 +945,7 @@
         .state-card p {
             font-size: 14px;
             color: var(--text-secondary);
-            max-width: 420px;
+            max-width: 440px;
             margin: 0 auto;
         }
 
@@ -871,6 +977,10 @@
                 padding: 16px;
             }
 
+            .search-tabs {
+                grid-template-columns: 1fr;
+            }
+
             .search-form {
                 flex-direction: column;
             }
@@ -887,8 +997,11 @@
 
             .order-badges {
                 align-items: flex-start;
-                flex-direction: row;
-                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .order-id-group {
+                justify-content: flex-start;
             }
 
             .details-grid {
@@ -928,14 +1041,23 @@
         </div>
 
         <section class="search-card" aria-label="Buscar pedido">
+            <div class="buyer-notice">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>A consulta deve ser feita sempre utilizando os <strong>dados do comprador</strong> (quem realizou a compra).</span>
+            </div>
+
             <div class="search-tabs" role="tablist">
                 <button type="button" class="search-tab active" role="tab" aria-selected="true" data-tab="phone" onclick="switchTab('phone')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                     Telefone
                 </button>
                 <button type="button" class="search-tab" role="tab" aria-selected="false" data-tab="name" onclick="switchTab('name')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     Nome completo
+                </button>
+                <button type="button" class="search-tab" role="tab" aria-selected="false" data-tab="order" onclick="switchTab('order')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+                    Nº do pedido
                 </button>
             </div>
 
@@ -948,7 +1070,7 @@
                         type="text"
                         id="searchInput"
                         class="search-input"
-                        placeholder="Digite o telefone com DDD ou os 4 últimos dígitos..."
+                        placeholder="Digite o telefone completo do comprador com DDD..."
                         autocomplete="off"
                         inputmode="tel"
                     >
@@ -958,8 +1080,16 @@
                 </button>
             </div>
 
+            <div class="intl-toggle-row" id="intlToggleRow">
+                <label class="intl-checkbox-label" id="intlLabel">
+                    <input type="checkbox" id="intlCheckbox" onchange="toggleInternational(this.checked)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span>Meu telefone é internacional (outro país)</span>
+                </label>
+            </div>
+
             <div class="search-hint" id="searchHint">
-                Informe o telefone completo com DDD (ex: <strong>(11) 99999-9999</strong>) ou os <strong>4 últimos dígitos</strong>.
+                Digite o <strong>telefone completo do comprador</strong> com DDD — com ou sem traços e espaços (ex: <strong>11999999999</strong>).
             </div>
 
             <div class="inline-error" id="inlineError" role="alert">
@@ -997,7 +1127,6 @@
         const TOLERANCIA_MINUTOS = 15; // Conclusão automática após prazo final + 15 minutos
 
         // Opcional: preencha com o WhatsApp da loja (somente números com DDI, ex: '5511999999999')
-        // Se ficar vazio (''), o botão de WhatsApp não é exibido.
         const WHATSAPP_ATENDIMENTO = '';
 
         let allOrders = [];
@@ -1006,8 +1135,10 @@
         let isFetching = false;
         let lastUpdatedAt = null;
         let searchMode = 'phone';
+        let isInternational = false;
         let lastConfirmedQuery = '';
         let lastConfirmedMode = 'phone';
+        let lastConfirmedIntl = false;
 
         // ============================================================
         // ÍCONES SVG
@@ -1027,11 +1158,12 @@
             lock: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
             refresh: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
             search: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+            info: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
             whatsapp: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`
         };
 
         // ============================================================
-        // SEGURANÇA E UTILITÁRIOS
+        // SEGURANÇA, NORMALIZAÇÃO E MÁSCARAS
         // ============================================================
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
@@ -1043,37 +1175,84 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function normalizePhone(phone) {
+        // Normalização padrão Brasil (+55, 0 na frente do DDD, traços, espaços, etc.)
+        function normalizeBrPhone(phone) {
             if (!phone) return '';
             let digits = String(phone).replace(/\D/g, '');
-            if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55')) {
+
+            // Remove DDI +55 apenas se vier acompanhado de 10 ou 11 dígitos (preserva DDD 55 do RS)
+            if (digits.length >= 12 && digits.startsWith('55')) {
                 digits = digits.slice(2);
+            }
+            // Remove zero à esquerda do DDD (ex: 011999999999 -> 11999999999)
+            if (digits.length >= 11 && digits.startsWith('0')) {
+                digits = digits.slice(1);
             }
             return digits;
         }
 
-        function formatPhoneInput(digits) {
+        // Comparação Brasil: exige 10 ou 11 dígitos, tolerando diferença do 9º dígito
+        function phonesMatchBr(sheetPhone, queryPhoneDigits) {
+            const p1 = normalizeBrPhone(sheetPhone);
+            const p2 = normalizeBrPhone(queryPhoneDigits);
+
+            if (!p1 || !p2) return false;
+            if (p1.length < 10 || p2.length < 10) return false;
+
+            if (p1 === p2) return true;
+
+            if (p1.length === 11 && p2.length === 10 && p1[2] === '9') {
+                return p1.slice(0, 2) === p2.slice(0, 2) && p1.slice(3) === p2.slice(2);
+            }
+            if (p2.length === 11 && p1.length === 10 && p2[2] === '9') {
+                return p2.slice(0, 2) === p1.slice(0, 2) && p2.slice(3) === p1.slice(2);
+            }
+
+            return false;
+        }
+
+        // Comparação Internacional: aceita sem DDI/DDD (mínimo 7 dígitos), ignorando traços e espaços
+        function phonesMatchIntl(sheetPhone, queryRaw) {
+            const sheetDigits = String(sheetPhone || '').replace(/\D/g, '');
+            const queryDigits = String(queryRaw || '').replace(/\D/g, '');
+
+            if (sheetDigits.length < 7 || queryDigits.length < 7) return false;
+
+            if (sheetDigits === queryDigits) return true;
+            if (sheetDigits.endsWith(queryDigits)) return true;
+            if (queryDigits.endsWith(sheetDigits)) return true;
+
+            return false;
+        }
+
+        function formatPhoneInputBr(digits) {
             const d = digits.slice(0, 11);
-            if (d.length <= 4) return d;
+            if (d.length <= 2) return d;
             if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
             if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
             return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
         }
 
-        function maskPhone(phone, showFull = false) {
+        function maskPhone(phone, showFull = false, intlMode = false) {
             if (!phone) return '';
-            const clean = normalizePhone(phone);
-            if (!clean) return phone;
+            const rawDigits = String(phone).replace(/\D/g, '');
+            if (!rawDigits) return phone;
 
-            if (!showFull && clean.length >= 4) {
-                const last4 = clean.slice(-4);
-                if (clean.length === 11) return `(${clean.slice(0, 2)}) *****-${last4}`;
-                if (clean.length === 10) return `(${clean.slice(0, 2)}) ****-${last4}`;
-                return '*'.repeat(Math.max(0, clean.length - 4)) + last4;
+            if (!showFull) {
+                const brClean = normalizeBrPhone(phone);
+                if (brClean.length === 11) return `(${brClean.slice(0, 2)}) *****-${brClean.slice(-4)}`;
+                if (brClean.length === 10) return `(${brClean.slice(0, 2)}) ****-${brClean.slice(-4)}`;
+                if (rawDigits.length >= 4) return '*'.repeat(rawDigits.length - 4) + rawDigits.slice(-4);
+                return '****';
             }
 
-            if (clean.length === 11) return `(${clean.slice(0, 2)}) ${clean.slice(2, 7)}-${clean.slice(7)}`;
-            if (clean.length === 10) return `(${clean.slice(0, 2)}) ${clean.slice(2, 6)}-${clean.slice(6)}`;
+            if (intlMode) {
+                return String(phone).trim();
+            }
+
+            const brClean = normalizeBrPhone(phone);
+            if (brClean.length === 11) return `(${brClean.slice(0, 2)}) ${brClean.slice(2, 7)}-${brClean.slice(7)}`;
+            if (brClean.length === 10) return `(${brClean.slice(0, 2)}) ${brClean.slice(2, 6)}-${brClean.slice(6)}`;
             return phone;
         }
 
@@ -1130,6 +1309,12 @@
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .replace(/\s+/g, ' ');
+        }
+
+        // Desconsidera quaisquer letras ou símbolos (ex: S87667 -> 87667)
+        function normalizeOrderDigits(numStr) {
+            if (!numStr) return '';
+            return String(numStr).replace(/\D/g, '');
         }
 
         // ============================================================
@@ -1189,7 +1374,6 @@
                 return { display: 'Horário não informado', endTime: null, limiteStr: '' };
             }
 
-            // Captura intervalos como "09:00 às 12:00", "09:00 as 12:00", "09:00 - 12:00", "9h às 12h"
             const rangeMatch = timeStr.match(/(\d{1,2})(?::(\d{2})|h(\d{2})?)\s*(?:às|as|a|-|–)\s*(\d{1,2})(?::(\d{2})|h(\d{2})?)/i);
             if (rangeMatch) {
                 const startH = parseInt(rangeMatch[1], 10);
@@ -1207,7 +1391,6 @@
                 };
             }
 
-            // Captura horário único como "14:00" ou "14h"
             const singleMatch = timeStr.match(/(\d{1,2})(?::(\d{2})|h(\d{2})?)/i);
             if (singleMatch) {
                 const h = parseInt(singleMatch[1], 10);
@@ -1256,6 +1439,7 @@
                         parsedDate: parseDate(row[15] || ''),
                         phone: row[2] || '',
                         name: row[1] || '',
+                        orderNumber: (row[52] || '').toString().trim(),
                         entregador: row[7] || '',
                         product: row[3] || '',
                         timeStr: row[16] || row[43] || '',
@@ -1287,7 +1471,7 @@
 
             let activeIndex = 0;
             if (hasProblema) activeIndex = 5;
-            else if (isCompleted) activeIndex = 6; // Todas as 6 concluídas
+            else if (isCompleted) activeIndex = 6;
             else if (hasEntregador) activeIndex = 4;
             else if (hasMontador) activeIndex = 3;
             else if (hasImpressao) activeIndex = 2;
@@ -1384,6 +1568,41 @@
             document.getElementById('searchInput').classList.remove('has-error');
         }
 
+        function updatePhoneUI() {
+            const input = document.getElementById('searchInput');
+            const hint = document.getElementById('searchHint');
+            const label = document.getElementById('intlLabel');
+
+            label.classList.toggle('checked', isInternational);
+
+            if (isInternational) {
+                input.placeholder = 'Digite seu número internacional (sem DDD/DDI)...';
+                input.setAttribute('inputmode', 'numeric');
+                hint.innerHTML = 'Digite os <strong>números do seu telefone internacional</strong>, sem precisar informar DDD ou código do país (mínimo 7 dígitos).';
+            } else {
+                input.placeholder = 'Digite o telefone completo do comprador com DDD...';
+                input.setAttribute('inputmode', 'tel');
+                hint.innerHTML = 'Digite o <strong>telefone completo do comprador</strong> com DDD — com ou sem traços e espaços (ex: <strong>11999999999</strong>).';
+            }
+        }
+
+        function toggleInternational(checked) {
+            isInternational = checked;
+            clearInlineError();
+
+            const input = document.getElementById('searchInput');
+            const digits = input.value.replace(/\D/g, '');
+            if (isInternational) {
+                input.value = digits.slice(0, 15);
+            } else {
+                const brClean = normalizeBrPhone(digits).slice(0, 11);
+                input.value = formatPhoneInputBr(brClean);
+            }
+
+            updatePhoneUI();
+            input.focus();
+        }
+
         function switchTab(mode) {
             searchMode = mode;
             clearInlineError();
@@ -1396,18 +1615,22 @@
 
             const input = document.getElementById('searchInput');
             const hint = document.getElementById('searchHint');
+            const intlRow = document.getElementById('intlToggleRow');
+            input.value = '';
 
             if (mode === 'phone') {
-                input.placeholder = 'Digite o telefone com DDD ou os 4 últimos dígitos...';
-                input.setAttribute('inputmode', 'tel');
-                const digits = normalizePhone(input.value);
-                input.value = formatPhoneInput(digits);
-                hint.innerHTML = 'Informe o telefone completo com DDD (ex: <strong>(11) 99999-9999</strong>) ou os <strong>4 últimos dígitos</strong>.';
-            } else {
+                intlRow.classList.remove('hidden');
+                updatePhoneUI();
+            } else if (mode === 'name') {
+                intlRow.classList.add('hidden');
                 input.placeholder = 'Digite o nome completo do comprador...';
                 input.setAttribute('inputmode', 'text');
-                input.value = '';
-                hint.innerHTML = 'Informe <strong>nome e sobrenome</strong> do comprador (ex: <strong>Maria Silva</strong>).';
+                hint.innerHTML = 'Informe <strong>nome e sobrenome completos do comprador</strong> (ex: <strong>Maria Silva</strong>).';
+            } else {
+                intlRow.classList.add('hidden');
+                input.placeholder = 'Digite apenas os números do pedido (ex: 87667)...';
+                input.setAttribute('inputmode', 'numeric');
+                hint.innerHTML = 'Digite <strong>apenas os números</strong> do pedido do comprador — letras como "S" são ignoradas automaticamente.';
             }
 
             document.getElementById('resultArea').classList.remove('active');
@@ -1416,9 +1639,17 @@
 
         document.getElementById('searchInput').addEventListener('input', function () {
             clearInlineError();
+
             if (searchMode === 'phone') {
-                const digits = this.value.replace(/\D/g, '').slice(0, 11);
-                this.value = formatPhoneInput(digits);
+                if (isInternational) {
+                    this.value = this.value.replace(/\D/g, '').slice(0, 15);
+                } else {
+                    const clean = normalizeBrPhone(this.value).slice(0, 11);
+                    this.value = formatPhoneInputBr(clean);
+                }
+            } else if (searchMode === 'order') {
+                // Remove qualquer letra ou símbolo (ex: S87667 -> 87667)
+                this.value = normalizeOrderDigits(this.value);
             }
         });
 
@@ -1434,28 +1665,51 @@
             clearInlineError();
 
             if (!rawQuery) {
-                showInlineError(searchMode === 'phone'
-                    ? 'Digite um número de telefone para consultar.'
-                    : 'Digite o nome completo para consultar.');
+                if (searchMode === 'phone') {
+                    showInlineError(isInternational
+                        ? 'Digite seu número de telefone internacional (apenas números).'
+                        : 'Digite o telefone completo do comprador com DDD.');
+                } else if (searchMode === 'name') {
+                    showInlineError('Digite o nome completo do comprador.');
+                } else {
+                    showInlineError('Digite os números do pedido para consultar.');
+                }
                 return;
             }
 
             if (searchMode === 'phone') {
-                const cleanQuery = normalizePhone(rawQuery);
-                if (cleanQuery.length !== 4 && cleanQuery.length < 10) {
-                    showInlineError('Digite o telefone completo com DDD (10 ou 11 dígitos) ou exatamente os 4 últimos dígitos.');
-                    return;
+                if (isInternational) {
+                    const cleanIntl = rawQuery.replace(/\D/g, '');
+                    const isRepeated = /^(\d)\1+$/.test(cleanIntl);
+                    if (cleanIntl.length < 7 || cleanIntl.length > 15 || isRepeated) {
+                        showInlineError('Digite um número internacional válido com pelo menos 7 dígitos.');
+                        return;
+                    }
+                } else {
+                    const cleanBr = normalizeBrPhone(rawQuery);
+                    const isRepeated = /^(\d)\1+$/.test(cleanBr);
+                    if (cleanBr.length < 10 || cleanBr.length > 11 || isRepeated) {
+                        showInlineError('Por segurança, informe o telefone completo do comprador com DDD (10 ou 11 dígitos).');
+                        return;
+                    }
                 }
-            } else {
+            } else if (searchMode === 'name') {
                 const words = normalizarTexto(rawQuery).split(' ').filter(w => w.length >= 2);
                 if (words.length < 2) {
-                    showInlineError('Digite o nome completo (nome e sobrenome) para buscar.');
+                    showInlineError('Informe nome e sobrenome completos do comprador para buscar.');
+                    return;
+                }
+            } else if (searchMode === 'order') {
+                const cleanOrder = normalizeOrderDigits(rawQuery);
+                if (!cleanOrder) {
+                    showInlineError('Digite apenas os números do pedido (sem letras).');
                     return;
                 }
             }
 
             lastConfirmedQuery = rawQuery;
             lastConfirmedMode = searchMode;
+            lastConfirmedIntl = isInternational;
 
             setLoading(true);
             if (!isDataLoaded) {
@@ -1468,7 +1722,7 @@
                 return;
             }
 
-            executeSearch(lastConfirmedQuery, lastConfirmedMode, true);
+            executeSearch(lastConfirmedQuery, lastConfirmedMode, lastConfirmedIntl, true);
         }
 
         function setLoading(active) {
@@ -1485,42 +1739,41 @@
             }
         }
 
-        function executeSearch(query, mode, shouldScroll) {
+        function executeSearch(query, mode, intlMode, shouldScroll) {
             let foundOrders = [];
 
             if (mode === 'phone') {
-                const cleanQuery = normalizePhone(query);
-                if (cleanQuery.length === 4) {
-                    foundOrders = allOrders.filter(order => {
-                        const orderPhone = normalizePhone(order.phone);
-                        return orderPhone.length >= 4 && orderPhone.slice(-4) === cleanQuery;
-                    });
+                if (intlMode) {
+                    foundOrders = allOrders.filter(order => phonesMatchIntl(order.phone, query));
                 } else {
-                    foundOrders = allOrders.filter(order => {
-                        const orderPhone = normalizePhone(order.phone);
-                        return orderPhone === cleanQuery || orderPhone.includes(cleanQuery);
-                    });
+                    const cleanQuery = normalizeBrPhone(query);
+                    foundOrders = allOrders.filter(order => phonesMatchBr(order.phone, cleanQuery));
                 }
-            } else {
-                const queryNorm = normalizarTexto(query);
+            } else if (mode === 'name') {
+                const queryWords = normalizarTexto(query).split(' ').filter(w => w.length >= 2);
                 foundOrders = allOrders.filter(order => {
-                    const nameNorm = normalizarTexto(order.name);
-                    return nameNorm.includes(queryNorm);
+                    const buyerWords = normalizarTexto(order.name).split(' ');
+                    return queryWords.every(qw => buyerWords.includes(qw));
+                });
+            } else if (mode === 'order') {
+                const queryDigits = normalizeOrderDigits(query);
+                foundOrders = allOrders.filter(order => {
+                    const sheetDigits = normalizeOrderDigits(order.orderNumber);
+                    return sheetDigits !== '' && sheetDigits === queryDigits;
                 });
             }
 
-            // Ordena do pedido com data mais recente/próxima para a mais antiga
             foundOrders.sort((a, b) => {
                 const timeA = a.parsedDate ? a.parsedDate.getTime() : 0;
                 const timeB = b.parsedDate ? b.parsedDate.getTime() : 0;
                 if (timeB !== timeA) return timeB - timeA;
-                return b.rowNumber - a.rowNumber;
+                return a.rowNumber - b.rowNumber;
             });
 
             if (foundOrders.length > 0) {
-                renderOrders(foundOrders, mode, query, shouldScroll);
+                renderOrders(foundOrders, mode, intlMode, shouldScroll);
             } else {
-                renderNotFound(query, mode, shouldScroll);
+                renderNotFound(query, mode, intlMode, shouldScroll);
             }
         }
 
@@ -1531,7 +1784,7 @@
             if (btn) btn.classList.remove('spinning');
 
             if (lastConfirmedQuery) {
-                executeSearch(lastConfirmedQuery, lastConfirmedMode, false);
+                executeSearch(lastConfirmedQuery, lastConfirmedMode, lastConfirmedIntl, false);
             }
         }
 
@@ -1551,9 +1804,16 @@
             resultArea.classList.add('active');
         }
 
-        function renderNotFound(query, mode, shouldScroll) {
+        function renderNotFound(query, mode, intlMode, shouldScroll) {
             const resultArea = document.getElementById('resultArea');
             const content = document.getElementById('resultContent');
+
+            let modeLabel = 'número do pedido';
+            if (mode === 'phone') {
+                modeLabel = intlMode ? 'número internacional do comprador' : 'telefone completo do comprador com DDD';
+            } else if (mode === 'name') {
+                modeLabel = 'nome completo do comprador';
+            }
 
             content.innerHTML = `
                 <div class="state-card">
@@ -1561,7 +1821,7 @@
                     <h3>Nenhum pedido encontrado</h3>
                     <p>Não localizamos pedidos para <strong>"${escapeHTML(query)}"</strong>.</p>
                     <p class="sub-note">
-                        Verifique se o ${mode === 'phone' ? 'telefone' : 'nome completo'} foi digitado corretamente.
+                        Verifique se o ${modeLabel} está correto.
                         Apenas pedidos dos últimos 10 dias ficam disponíveis para consulta.
                     </p>
                 </div>
@@ -1573,17 +1833,34 @@
             }
         }
 
-        function renderOrders(orders, mode, query, shouldScroll) {
+        function renderOrders(orders, mode, intlMode, shouldScroll) {
             const resultArea = document.getElementById('resultArea');
             const content = document.getElementById('resultContent');
 
-            // Só exibe telefone completo se o usuário buscou pelo telefone inteiro (>= 10 dígitos)
-            const cleanQueryDigits = normalizePhone(query);
-            const showFullPhone = (mode === 'phone' && cleanQueryDigits.length >= 10);
+            const showFullPhone = (mode === 'phone');
 
             const updatedTimeStr = lastUpdatedAt
                 ? `${pad2(lastUpdatedAt.getHours())}:${pad2(lastUpdatedAt.getMinutes())}`
                 : '--:--';
+
+            // Agrupa por dígitos do nº do pedido para identificar múltiplas entregas no mesmo pedido
+            const orderNumberTotals = {};
+            orders.forEach(o => {
+                const key = normalizeOrderDigits(o.orderNumber);
+                if (key) orderNumberTotals[key] = (orderNumberTotals[key] || 0) + 1;
+            });
+
+            const hasDuplicateOrderNumbers = Object.values(orderNumberTotals).some(count => count > 1);
+            const orderNumberCurrentIndex = {};
+
+            const splitBannerHtml = hasDuplicateOrderNumbers ? `
+                <div class="split-orders-banner">
+                    ${ICONS.info}
+                    <div>
+                        <strong>Múltiplas entregas no mesmo número de pedido:</strong> exibimos cada entrega separadamente abaixo para que você acompanhe o endereço e o status de cada uma.
+                    </div>
+                </div>
+            ` : '';
 
             const cardsHtml = orders.map(order => {
                 const row = order.data;
@@ -1597,10 +1874,17 @@
                 const timeInfo = extractTimeInfo(order.timeStr);
                 const isExpired = isTimeExpiredWithTolerance(timeInfo.endTime, deliveryDate);
 
-                const orderNumber = (row[52] || '').trim();
+                const orderNumber = order.orderNumber;
+                const orderKey = normalizeOrderDigits(orderNumber);
+                let partBadgeHtml = '';
+                if (orderKey && orderNumberTotals[orderKey] > 1) {
+                    orderNumberCurrentIndex[orderKey] = (orderNumberCurrentIndex[orderKey] || 0) + 1;
+                    partBadgeHtml = `<span class="delivery-part-pill">Entrega ${orderNumberCurrentIndex[orderKey]} de ${orderNumberTotals[orderKey]}</span>`;
+                }
+
                 const product = (row[3] || '').trim() || 'Produto não informado';
                 const address = getAddressDisplay(row);
-                const phoneFormatted = maskPhone(order.phone, showFullPhone);
+                const phoneFormatted = maskPhone(order.phone, showFullPhone, intlMode);
 
                 let isCompleted = false;
                 let hasProblema = false;
@@ -1662,7 +1946,6 @@
                             }
                         }
                     } else if (isExpired) {
-                        // Passou do prazo final + 15 min enquanto estava Em Rota
                         isCompleted = true;
                         statusText = 'Entrega Concluída';
                         statusClass = 'status-completed';
@@ -1682,7 +1965,6 @@
                     }
                 } else {
                     if (isExpired && hasMontador) {
-                        // Passou do prazo final + 15 min após ter sido montado
                         isCompleted = true;
                         statusText = 'Entrega Concluída';
                         statusClass = 'status-completed';
@@ -1708,7 +1990,6 @@
                     }
                 }
 
-                // Só exibe aviso de horário limite enquanto a entrega estiver em andamento
                 let deadlineHtml = '';
                 if (!isCompleted && !hasProblema && timeInfo.limiteStr) {
                     deadlineHtml = `
@@ -1736,7 +2017,7 @@
                 let whatsappButtonHtml = '';
                 if (WHATSAPP_ATENDIMENTO) {
                     const msgText = orderNumber
-                        ? `Olá! Gostaria de informações sobre o pedido #${orderNumber} (${order.name}).`
+                        ? `Olá! Gostaria de informações sobre o pedido #${orderNumber} (Comprador: ${order.name}).`
                         : `Olá! Gostaria de informações sobre o pedido de ${order.name}.`;
                     const waUrl = `https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msgText)}`;
                     whatsappButtonHtml = `
@@ -1748,13 +2029,14 @@
                 }
 
                 const maskedPhoneBadge = !showFullPhone
-                    ? `<span class="masked-tag">${ICONS.lock} Telefone protegido</span>`
+                    ? `<span class="masked-tag">${ICONS.lock} Telefone do comprador protegido</span>`
                     : '';
 
                 return `
                     <article class="order-card">
                         <div class="order-header">
                             <div class="customer-info">
+                                <span class="buyer-tag">Dados do Comprador</span>
                                 <h2>${escapeHTML(order.name || 'Cliente')}</h2>
                                 <div class="customer-meta">
                                     <span>${escapeHTML(phoneFormatted)}</span>
@@ -1762,7 +2044,10 @@
                                 </div>
                             </div>
                             <div class="order-badges">
-                                ${orderNumber ? `<span class="order-id-pill">Pedido #${escapeHTML(orderNumber)}</span>` : ''}
+                                <div class="order-id-group">
+                                    ${orderNumber ? `<span class="order-id-pill">Pedido #${escapeHTML(orderNumber)}</span>` : ''}
+                                    ${partBadgeHtml}
+                                </div>
                                 <span class="status-badge ${statusClass}">
                                     <span class="status-dot" aria-hidden="true"></span>
                                     ${escapeHTML(statusText)}
@@ -1789,13 +2074,13 @@
                                     <div class="detail-value">${escapeHTML(timeInfo.display)}</div>
                                 </div>
                                 <div class="detail-item full">
-                                    <div class="detail-label">${ICONS.pin} Endereço</div>
+                                    <div class="detail-label">${ICONS.pin} Endereço de entrega</div>
                                     <div class="detail-value">${escapeHTML(address)}</div>
                                 </div>
                                 ${order.nomePresenteado ? `
                                 <div class="detail-item full">
                                     <div class="detail-label">${ICONS.gift} Presenteado</div>
-                                    <div class="detail-value">${escapeHTML(order.nomePresenteado)}${order.telefonePresenteado ? ` &bull; ${escapeHTML(maskPhone(order.telefonePresenteado, false))}` : ''}</div>
+                                    <div class="detail-value">${escapeHTML(order.nomePresenteado)}${order.telefonePresenteado ? ` &bull; ${escapeHTML(maskPhone(order.telefonePresenteado, false, false))}` : ''}</div>
                                 </div>
                                 ` : ''}
                             </div>
@@ -1812,7 +2097,7 @@
             content.innerHTML = `
                 <div class="results-toolbar">
                     <div class="results-count">
-                        <strong>${orders.length}</strong> ${orders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
+                        <strong>${orders.length}</strong> ${orders.length === 1 ? 'entrega encontrada' : 'entregas encontradas'}
                     </div>
                     <div class="refresh-group">
                         <span>Atualizado às ${escapeHTML(updatedTimeStr)}</span>
@@ -1822,6 +2107,7 @@
                         </button>
                     </div>
                 </div>
+                ${splitBannerHtml}
                 <div class="orders-list">
                     ${cardsHtml}
                 </div>
@@ -1839,14 +2125,27 @@
         async function init() {
             const params = new URLSearchParams(window.location.search);
             const paramTel = params.get('tel') || params.get('telefone');
+            const paramIntl = params.get('intl') === '1';
             const paramNome = params.get('nome');
+            const paramPedido = params.get('pedido');
 
             await fetchOrders();
 
             if (paramTel) {
                 switchTab('phone');
-                const digits = normalizePhone(paramTel);
-                document.getElementById('searchInput').value = formatPhoneInput(digits);
+                const startsWithNonBrPlus = paramTel.trim().startsWith('+') && !paramTel.trim().startsWith('+55');
+                if (paramIntl || startsWithNonBrPlus) {
+                    document.getElementById('intlCheckbox').checked = true;
+                    toggleInternational(true);
+                    document.getElementById('searchInput').value = paramTel.replace(/\D/g, '').slice(0, 15);
+                } else {
+                    const digits = normalizeBrPhone(paramTel);
+                    document.getElementById('searchInput').value = formatPhoneInputBr(digits);
+                }
+                handleSearchSubmit();
+            } else if (paramPedido) {
+                switchTab('order');
+                document.getElementById('searchInput').value = normalizeOrderDigits(paramPedido);
                 handleSearchSubmit();
             } else if (paramNome) {
                 switchTab('name');
@@ -1856,12 +2155,11 @@
                 renderConnectionError();
             }
 
-            // Atualiza os dados em segundo plano a cada 60s sem rolar a página
             setInterval(async () => {
                 if (!lastConfirmedQuery) return;
                 await fetchOrders();
                 if (document.getElementById('resultArea').classList.contains('active')) {
-                    executeSearch(lastConfirmedQuery, lastConfirmedMode, false);
+                    executeSearch(lastConfirmedQuery, lastConfirmedMode, lastConfirmedIntl, false);
                 }
             }, 60000);
         }
