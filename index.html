@@ -20,6 +20,7 @@
             --brand-primary: #e11d48;
             --brand-hover: #be123c;
             --brand-soft: #fff1f2;
+            --brand-border: #fecdd3;
 
             --success-text: #065f46;
             --success-bg: #ecfdf5;
@@ -41,16 +42,17 @@
             --danger-border: #fecaca;
             --danger-accent: #ef4444;
 
-            --radius-lg: 16px;
+            --radius-lg: 18px;
             --radius-md: 12px;
-            --radius-sm: 8px;
-            --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+            --radius-sm: 10px;
+            --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.04), 0 12px 28px -6px rgba(15, 23, 42, 0.07);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -64,9 +66,14 @@
 
         /* ===== TOP BAR ===== */
         .topbar {
-            background: var(--bg-card);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--border-color);
-            padding: 16px 20px;
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         .topbar-inner {
@@ -75,21 +82,26 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
 
         .brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 10px;
             color: var(--text-primary);
+            text-decoration: none;
+            transition: opacity 0.15s ease;
+            min-width: 0;
         }
+        .brand:hover { opacity: 0.85; }
 
         .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
             background: var(--brand-soft);
+            border: 1px solid var(--brand-border);
             color: var(--brand-primary);
             display: flex;
             align-items: center;
@@ -97,27 +109,33 @@
             flex-shrink: 0;
         }
 
-        .brand-text {
-            display: flex;
-            flex-direction: column;
-        }
+        .brand-text { display: flex; flex-direction: column; min-width: 0; }
+        .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+        .brand-name span { color: var(--brand-primary); }
+        .brand-sub { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
 
-        .brand-name {
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.1;
+        .site-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
         }
+        .site-back-btn:hover { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand-primary); }
 
-        .brand-name span {
-            color: var(--brand-primary);
-        }
+        /* ===== MAIN CONTAINER ===== */
+        .main-wrapper { max-width: 780px; margin: 0 auto; padding: 24px 16px 40px; }
 
-        .brand-sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
+        .hero-header { text-align: center; margin-bottom: 20px; }
 
         .security-pill {
             display: inline-flex;
@@ -126,84 +144,59 @@
             background: var(--success-bg);
             color: var(--success-text);
             border: 1px solid var(--success-border);
-            padding: 5px 12px;
+            padding: 4px 12px;
             border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 10px;
         }
 
-        /* ===== MAIN CONTAINER ===== */
-        .main-wrapper {
-            max-width: 780px;
-            margin: 0 auto;
-            padding: 28px 16px 48px;
-        }
-
-        .hero-header {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-
-        .hero-header h1 {
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-        }
-
-        .hero-header p {
-            font-size: 15px;
-            color: var(--text-secondary);
-        }
+        .hero-header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 6px; line-height: 1.2; }
+        .hero-header p { font-size: 14.5px; color: var(--text-secondary); max-width: 480px; margin: 0 auto; }
 
         /* ===== SEARCH PANEL ===== */
         .search-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 22px;
+            padding: 20px;
             box-shadow: var(--shadow-card);
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
 
         .buyer-notice {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            align-items: flex-start;
+            gap: 9px;
             font-size: 12.5px;
-            font-weight: 600;
+            font-weight: 500;
             color: var(--info-text);
             background: var(--info-bg);
             border: 1px solid var(--info-border);
-            padding: 8px 12px;
+            padding: 10px 12px;
             border-radius: var(--radius-sm);
             margin-bottom: 14px;
+            line-height: 1.4;
         }
-
-        .buyer-notice svg {
-            flex-shrink: 0;
-            color: var(--info-accent);
-        }
+        .buyer-notice svg { flex-shrink: 0; margin-top: 1px; color: var(--info-accent); }
 
         .search-tabs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
+            gap: 4px;
             background: var(--bg-subtle);
             padding: 4px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border-color);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .search-tab {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 7px;
-            padding: 10px 10px;
+            gap: 6px;
+            padding: 10px 6px;
             border: none;
             border-radius: 9px;
             background: transparent;
@@ -215,75 +208,38 @@
             transition: all 0.2s ease;
             white-space: nowrap;
         }
+        .search-tab:hover:not(.active) { color: var(--text-primary); }
+        .search-tab.active { background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+        .search-tab.active svg { color: var(--brand-primary); }
 
-        .search-tab:hover:not(.active) {
-            color: var(--text-primary);
-        }
-
-        .search-tab.active {
-            background: var(--bg-card);
-            color: var(--text-primary);
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-        }
-
-        .search-tab.active svg {
-            color: var(--brand-primary);
-        }
-
-        .search-form {
-            display: flex;
-            gap: 10px;
-        }
-
-        .input-wrapper {
-            position: relative;
-            flex: 1;
-            display: flex;
-            align-items: center;
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 14px;
-            color: var(--text-muted);
-            pointer-events: none;
-            display: flex;
-        }
+        .search-form { display: flex; gap: 10px; }
+        .input-wrapper { position: relative; flex: 1; display: flex; align-items: center; }
+        .input-icon { position: absolute; left: 14px; color: var(--text-muted); pointer-events: none; display: flex; }
 
         .search-input {
             width: 100%;
-            padding: 13px 16px 13px 42px;
+            min-height: 48px;
+            padding: 12px 14px 12px 42px;
             border: 1.5px solid var(--border-color);
             border-radius: var(--radius-md);
             font-family: inherit;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 500;
             color: var(--text-primary);
             background: var(--bg-card);
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-
-        .search-input::placeholder {
-            color: var(--text-muted);
-            font-weight: 400;
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: var(--brand-primary);
-            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
-        }
-
-        .search-input.has-error {
-            border-color: var(--danger-accent);
-        }
+        .search-input::placeholder { color: var(--text-muted); font-weight: 400; font-size: 14px; }
+        .search-input:focus { outline: none; border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12); }
+        .search-input.has-error { border-color: var(--danger-accent); }
 
         .search-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 13px 24px;
+            min-height: 48px;
+            padding: 12px 24px;
             background: var(--brand-primary);
             color: #ffffff;
             border: none;
@@ -295,35 +251,19 @@
             transition: background 0.2s, transform 0.15s;
             white-space: nowrap;
         }
-
-        .search-btn:hover:not(:disabled) {
-            background: var(--brand-hover);
-        }
-
-        .search-btn:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .search-btn:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
+        .search-btn:hover:not(:disabled) { background: var(--brand-hover); }
+        .search-btn:active:not(:disabled) { transform: scale(0.98); }
+        .search-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
         /* ===== INTERNATIONAL TOGGLE ===== */
-        .intl-toggle-row {
-            margin-top: 12px;
-            display: flex;
-        }
-
-        .intl-toggle-row.hidden {
-            display: none;
-        }
+        .intl-toggle-row { margin-top: 12px; display: flex; }
+        .intl-toggle-row.hidden { display: none; }
 
         .intl-checkbox-label {
             display: inline-flex;
             align-items: center;
             gap: 9px;
-            padding: 8px 13px;
+            padding: 9px 13px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-color);
             background: var(--bg-subtle);
@@ -333,71 +273,35 @@
             cursor: pointer;
             user-select: none;
             transition: all 0.2s ease;
+            width: 100%;
         }
+        .intl-checkbox-label:hover { border-color: #cbd5e1; color: var(--text-primary); }
+        .intl-checkbox-label.checked { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand-primary); }
+        .intl-checkbox-label input { width: 17px; height: 17px; accent-color: var(--brand-primary); cursor: pointer; flex-shrink: 0; }
 
-        .intl-checkbox-label:hover {
-            border-color: #cbd5e1;
-            color: var(--text-primary);
-        }
-
-        .intl-checkbox-label.checked {
-            background: var(--brand-soft);
-            border-color: #fecdd3;
-            color: var(--brand-primary);
-        }
-
-        .intl-checkbox-label input {
-            width: 16px;
-            height: 16px;
-            accent-color: var(--brand-primary);
-            cursor: pointer;
-        }
-
-        .search-hint {
-            margin-top: 10px;
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        .search-hint strong {
-            color: var(--text-primary);
-        }
+        .search-hint { margin-top: 10px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+        .search-hint strong { color: var(--text-primary); }
 
         .inline-error {
             margin-top: 10px;
-            padding: 10px 14px;
+            padding: 10px 12px;
             background: var(--danger-bg);
             border: 1px solid var(--danger-border);
             color: var(--danger-text);
             border-radius: var(--radius-sm);
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
             display: none;
-            align-items: center;
+            align-items: flex-start;
             gap: 8px;
         }
-
-        .inline-error.visible {
-            display: flex;
-        }
+        .inline-error svg { flex-shrink: 0; margin-top: 2px; }
+        .inline-error.visible { display: flex; }
 
         /* ===== SKELETON LOADING ===== */
-        .loading-area {
-            display: none;
-        }
-
-        .loading-area.active {
-            display: block;
-        }
-
-        .skeleton-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 24px;
-            box-shadow: var(--shadow-card);
-        }
-
+        .loading-area { display: none; margin-bottom: 22px; }
+        .loading-area.active { display: block; }
+        .skeleton-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card); }
         .skeleton-line {
             height: 14px;
             background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
@@ -406,84 +310,36 @@
             border-radius: 6px;
             margin-bottom: 12px;
         }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+        /* ===== RESULTS ===== */
+        .result-area { display: none; margin-bottom: 24px; }
+        .result-area.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* ===== RESULTS BAR ===== */
-        .result-area {
-            display: none;
-        }
+        .results-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding: 0 2px; }
+        .results-count { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+        .results-count strong { color: var(--text-primary); font-weight: 700; }
 
-        .result-area.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .results-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 14px;
-            padding: 0 4px;
-        }
-
-        .results-count {
-            font-size: 14px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .results-count strong {
-            color: var(--text-primary);
-            font-weight: 700;
-        }
-
-        .refresh-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
+        .refresh-group { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
         .refresh-btn {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 6px 10px;
+            padding: 6px 11px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-sm);
             color: var(--text-secondary);
             font-family: inherit;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
         }
-
-        .refresh-btn:hover {
-            border-color: var(--text-secondary);
-            color: var(--text-primary);
-        }
-
-        .refresh-btn.spinning svg {
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        .refresh-btn:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+        .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .split-orders-banner {
             display: flex;
@@ -497,19 +353,10 @@
             font-size: 13px;
             margin-bottom: 16px;
         }
-
-        .split-orders-banner svg {
-            flex-shrink: 0;
-            margin-top: 2px;
-            color: var(--info-accent);
-        }
+        .split-orders-banner svg { flex-shrink: 0; margin-top: 2px; color: var(--info-accent); }
 
         /* ===== ORDER CARD ===== */
-        .orders-list {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+        .orders-list { display: flex; flex-direction: column; gap: 18px; }
 
         .order-card {
             background: var(--bg-card);
@@ -520,7 +367,7 @@
         }
 
         .order-header {
-            padding: 20px 22px;
+            padding: 18px 20px;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
@@ -529,116 +376,30 @@
             flex-wrap: wrap;
         }
 
-        .buyer-tag {
-            display: inline-block;
-            font-size: 10.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
-            margin-bottom: 2px;
-        }
+        .buyer-tag { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 2px; }
+        .customer-info h2 { font-size: 17.5px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; line-height: 1.25; }
+        .customer-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
+        .masked-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: 999px; }
 
-        .customer-info h2 {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-primary);
-            letter-spacing: -0.01em;
-        }
+        .order-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+        .order-id-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .order-id-pill { font-size: 12px; font-weight: 700; color: var(--text-primary); background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 3px 10px; border-radius: 999px; }
+        .delivery-part-pill { font-size: 11.5px; font-weight: 700; color: var(--info-text); background: var(--info-bg); border: 1px solid var(--info-border); padding: 3px 10px; border-radius: 999px; }
 
-        .customer-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 4px;
-            font-size: 13px;
-            color: var(--text-secondary);
-        }
-
-        .masked-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 11px;
-            color: var(--text-muted);
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
-
-        .order-badges {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 6px;
-        }
-
-        .order-id-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-        }
-
-        .order-id-pill {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-primary);
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            padding: 3px 10px;
-            border-radius: 999px;
-        }
-
-        .delivery-part-pill {
-            font-size: 11.5px;
-            font-weight: 700;
-            color: var(--info-text);
-            background: var(--info-bg);
-            border: 1px solid var(--info-border);
-            padding: 3px 10px;
-            border-radius: 999px;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            border: 1px solid transparent;
-        }
-
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-
+        .status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid transparent; }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
         .status-production { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
         .status-ready { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
         .status-route { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
         .status-completed { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
         .status-problem { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
 
-        .order-body {
-            padding: 20px 22px;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
+        .order-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
 
-        /* ===== DEADLINE NOTICE ===== */
         .deadline-banner {
             display: flex;
             align-items: flex-start;
-            gap: 12px;
+            gap: 11px;
             background: var(--warn-bg);
             border: 1px solid var(--warn-border);
             border-radius: var(--radius-md);
@@ -646,243 +407,63 @@
             color: var(--warn-text);
             font-size: 13px;
         }
-
-        .deadline-banner svg {
-            flex-shrink: 0;
-            margin-top: 2px;
-            color: var(--warn-accent);
-        }
-
-        .deadline-banner strong {
-            font-weight: 700;
-            color: #78350f;
-        }
-
-        .deadline-banner .sub {
-            display: block;
-            font-size: 12px;
-            margin-top: 2px;
-            opacity: 0.9;
-        }
+        .deadline-banner svg { flex-shrink: 0; margin-top: 2px; color: var(--warn-accent); }
+        .deadline-banner strong { font-weight: 700; color: #78350f; }
+        .deadline-banner .sub { display: block; font-size: 12px; margin-top: 2px; opacity: 0.92; }
 
         /* ===== TIMELINE ===== */
-        .timeline-box {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 18px;
-        }
-
-        .timeline-heading {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-secondary);
-            margin-bottom: 14px;
-        }
-
-        .timeline {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .timeline-step {
-            position: relative;
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            padding-bottom: 18px;
-        }
-
-        .timeline-step:last-child {
-            padding-bottom: 0;
-        }
-
-        .timeline-step:not(:last-child)::after {
-            content: '';
-            position: absolute;
-            left: 17px;
-            top: 36px;
-            bottom: 0;
-            width: 2px;
-            background: var(--border-color);
-        }
-
-        .timeline-step.done:not(:last-child)::after {
-            background: var(--success-accent);
-        }
+        .timeline-box { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; }
+        .timeline-heading { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 14px; }
+        .timeline { position: relative; display: flex; flex-direction: column; }
+        .timeline-step { position: relative; display: flex; align-items: flex-start; gap: 13px; padding-bottom: 16px; }
+        .timeline-step:last-child { padding-bottom: 0; }
+        .timeline-step:not(:last-child)::after { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--border-color); }
+        .timeline-step.done:not(:last-child)::after { background: var(--success-accent); }
 
         .step-marker {
-            width: 36px;
-            height: 36px;
-            min-width: 36px;
+            width: 36px; height: 36px; min-width: 36px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: flex; align-items: center; justify-content: center;
             background: var(--bg-card);
             border: 2px solid var(--border-color);
             color: var(--text-muted);
-            position: relative;
-            z-index: 2;
+            position: relative; z-index: 2;
             transition: all 0.25s ease;
         }
+        .timeline-step.done .step-marker { background: var(--success-bg); border-color: var(--success-accent); color: var(--success-text); }
+        .timeline-step.active .step-marker { background: var(--brand-soft); border-color: var(--brand-primary); color: var(--brand-primary); box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.14); }
+        .timeline-step.error .step-marker { background: var(--danger-bg); border-color: var(--danger-accent); color: var(--danger-text); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14); }
 
-        .timeline-step.done .step-marker {
-            background: var(--success-bg);
-            border-color: var(--success-accent);
-            color: var(--success-text);
-        }
-
-        .timeline-step.active .step-marker {
-            background: var(--brand-soft);
-            border-color: var(--brand-primary);
-            color: var(--brand-primary);
-            box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.14);
-        }
-
-        .timeline-step.error .step-marker {
-            background: var(--danger-bg);
-            border-color: var(--danger-accent);
-            color: var(--danger-text);
-            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14);
-        }
-
-        .step-content {
-            padding-top: 2px;
-        }
-
-        .step-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .step-desc {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
+        .step-content { padding-top: 2px; }
+        .step-title { font-size: 14px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+        .step-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
         .timeline-step.done .step-title { color: var(--text-primary); font-weight: 700; }
         .timeline-step.done .step-desc { color: var(--text-secondary); }
-
         .timeline-step.active .step-title { color: var(--brand-primary); font-weight: 700; }
         .timeline-step.active .step-desc { color: var(--text-primary); }
-
         .timeline-step.error .step-title { color: var(--danger-text); font-weight: 700; }
         .timeline-step.error .step-desc { color: var(--danger-text); }
+        .step-pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); }
+        .timeline-step.active .step-pill { background: var(--brand-primary); border-color: var(--brand-primary); color: #ffffff; }
 
-        .step-pill {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-        }
-
-        .timeline-step.active .step-pill {
-            background: var(--brand-primary);
-            border-color: var(--brand-primary);
-            color: #ffffff;
-        }
-
-        /* ===== OUTCOME ALERTS ===== */
-        .outcome-box {
-            border-radius: var(--radius-md);
-            padding: 16px;
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-        }
-
-        .outcome-box.success {
-            background: var(--success-bg);
-            border: 1px solid var(--success-border);
-            color: var(--success-text);
-        }
-
-        .outcome-box.problem {
-            background: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            color: var(--danger-text);
-        }
-
-        .outcome-icon {
-            width: 36px;
-            height: 36px;
-            min-width: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.7);
-        }
-
-        .outcome-content h4 {
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .outcome-content p {
-            font-size: 13.5px;
-            line-height: 1.5;
-            margin-bottom: 4px;
-        }
-
-        .outcome-content p:last-child {
-            margin-bottom: 0;
-        }
+        /* ===== OUTCOME ===== */
+        .outcome-box { border-radius: var(--radius-md); padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; }
+        .outcome-box.success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+        .outcome-box.problem { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
+        .outcome-icon { width: 34px; height: 34px; min-width: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.75); }
+        .outcome-content h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+        .outcome-content p { font-size: 13px; line-height: 1.5; margin-bottom: 4px; }
+        .outcome-content p:last-child { margin-bottom: 0; }
 
         /* ===== DETAILS GRID ===== */
-        .details-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
+        .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .detail-item { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 11px 13px; }
+        .detail-item.full { grid-column: 1 / -1; }
+        .detail-label { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 3px; }
+        .detail-value { font-size: 13.5px; font-weight: 600; color: var(--text-primary); word-break: break-word; }
 
-        .detail-item {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 11px 14px;
-        }
-
-        .detail-item.full {
-            grid-column: 1 / -1;
-        }
-
-        .detail-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .detail-value {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
-            word-break: break-word;
-        }
-
-        /* ===== CARD FOOTER ===== */
         .order-footer {
-            padding: 14px 22px;
+            padding: 13px 20px;
             background: var(--bg-subtle);
             border-top: 1px solid var(--border-color);
             display: flex;
@@ -890,127 +471,111 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 10px;
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--text-secondary);
         }
 
         .whatsapp-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
+            display: inline-flex; align-items: center; gap: 7px;
             padding: 8px 14px;
-            background: #16a34a;
-            color: #ffffff;
-            text-decoration: none;
-            border-radius: var(--radius-sm);
-            font-size: 13px;
-            font-weight: 700;
+            background: #16a34a; color: #ffffff;
+            text-decoration: none; border-radius: var(--radius-sm);
+            font-size: 13px; font-weight: 700;
             transition: background 0.2s;
         }
+        .whatsapp-btn:hover { background: #15803d; }
 
-        .whatsapp-btn:hover {
-            background: #15803d;
-        }
+        /* ===== STATES ===== */
+        .state-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 36px 20px; text-align: center; box-shadow: var(--shadow-card); }
+        .state-icon { width: 50px; height: 50px; margin: 0 auto 14px; border-radius: 50%; background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; }
+        .state-card h3 { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+        .state-card p { font-size: 14px; color: var(--text-secondary); max-width: 440px; margin: 0 auto; }
+        .state-card .sub-note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
 
-        /* ===== EMPTY / NOT FOUND / ERROR STATES ===== */
-        .state-card {
+        /* ===== BLOCO INFORMATIVO VOLTAR AO SITE ===== */
+        .store-cta-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 40px 24px;
-            text-align: center;
+            padding: 20px;
             box-shadow: var(--shadow-card);
-        }
-
-        .state-icon {
-            width: 52px;
-            height: 52px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .store-cta-info { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px; }
+        .store-cta-icon {
+            width: 44px; height: 44px; min-width: 44px;
+            border-radius: 12px;
+            background: var(--brand-soft);
+            border: 1px solid var(--brand-border);
+            color: var(--brand-primary);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .store-cta-text h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+        .store-cta-text p { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+
+        .store-cta-btn {
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-        }
-
-        .state-card h3 {
-            font-size: 18px;
+            gap: 8px;
+            padding: 12px 18px;
+            background: var(--text-primary);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
             font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 6px;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.15s;
         }
+        .store-cta-btn:hover { background: #1e293b; }
+        .store-cta-btn:active { transform: scale(0.98); }
 
-        .state-card p {
-            font-size: 14px;
-            color: var(--text-secondary);
-            max-width: 440px;
-            margin: 0 auto;
-        }
+        .site-footer { text-align: center; margin-top: 24px; font-size: 12.5px; color: var(--text-muted); }
+        .site-footer a { color: var(--text-secondary); font-weight: 600; text-decoration: none; }
+        .site-footer a:hover { color: var(--brand-primary); text-decoration: underline; }
 
-        .state-card .sub-note {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            margin-top: 10px;
-        }
-
-        /* ===== FOOTER ===== */
-        .site-footer {
-            text-align: center;
-            margin-top: 32px;
-            font-size: 12.5px;
-            color: var(--text-muted);
-        }
-
-        /* ===== MOBILE ===== */
+        /* ===== MOBILE FIRST REFINEMENTS ===== */
         @media (max-width: 600px) {
-            .topbar-inner {
-                flex-wrap: wrap;
-            }
+            .topbar { padding: 10px 14px; }
+            .brand-icon { width: 34px; height: 34px; border-radius: 9px; }
+            .brand-name { font-size: 15px; }
+            .brand-sub { font-size: 11px; }
+            .site-back-btn { padding: 7px 11px; font-size: 12px; }
 
-            .hero-header h1 {
-                font-size: 22px;
-            }
+            .main-wrapper { padding: 18px 12px 32px; }
+            .hero-header { margin-bottom: 16px; }
+            .hero-header h1 { font-size: 23px; }
+            .hero-header p { font-size: 13.5px; }
 
-            .search-card {
-                padding: 16px;
-            }
+            .search-card { padding: 15px; border-radius: 16px; }
+            .search-tab { font-size: 12.5px; padding: 9px 4px; gap: 5px; }
+            .search-tab svg { width: 14px; height: 14px; }
+            .search-form { flex-direction: column; gap: 8px; }
+            .search-btn { width: 100%; }
 
-            .search-tabs {
-                grid-template-columns: 1fr;
-            }
+            .order-header, .order-body, .order-footer { padding: 15px; }
+            .order-badges { align-items: flex-start; width: 100%; flex-direction: row; justify-content: space-between; flex-wrap: wrap; }
+            .order-id-group { justify-content: flex-start; }
 
-            .search-form {
-                flex-direction: column;
-            }
+            .timeline-box { padding: 14px 12px; }
+            .timeline-step { gap: 11px; }
+            .step-marker { width: 32px; height: 32px; min-width: 32px; }
+            .timeline-step:not(:last-child)::after { left: 15px; top: 32px; }
+            .step-title { font-size: 13.5px; }
+            .step-desc { font-size: 12px; }
 
-            .search-btn {
-                width: 100%;
-            }
+            .store-cta-card { padding: 16px; flex-direction: column; align-items: stretch; }
+            .store-cta-btn { width: 100%; }
+        }
 
-            .order-header,
-            .order-body,
-            .order-footer {
-                padding: 16px;
-            }
-
-            .order-badges {
-                align-items: flex-start;
-                width: 100%;
-            }
-
-            .order-id-group {
-                justify-content: flex-start;
-            }
-
-            .details-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .timeline-box {
-                padding: 14px;
-            }
+        @media (max-width: 360px) {
+            .details-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1018,7 +583,7 @@
 
     <header class="topbar">
         <div class="topbar-inner">
-            <div class="brand">
+            <a href="https://www.mundocarol.com.br" class="brand" aria-label="Voltar para o site principal Mundo Carol">
                 <div class="brand-icon" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 </div>
@@ -1026,16 +591,21 @@
                     <span class="brand-name">Mundo <span>Carol</span></span>
                     <span class="brand-sub">Portal de Rastreamento</span>
                 </div>
-            </div>
-            <div class="security-pill">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                Dados protegidos
-            </div>
+            </a>
+
+            <a href="https://www.mundocarol.com.br" class="site-back-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Voltar ao site</span>
+            </a>
         </div>
     </header>
 
     <main class="main-wrapper">
         <div class="hero-header">
+            <div class="security-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Consulta segura &bull; Dados protegidos
+            </div>
             <h1>Rastreie seu pedido</h1>
             <p>Acompanhe cada etapa da produção até a entrega em tempo real.</p>
         </div>
@@ -1053,11 +623,11 @@
                 </button>
                 <button type="button" class="search-tab" role="tab" aria-selected="false" data-tab="name" onclick="switchTab('name')">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    Nome completo
+                    Nome
                 </button>
                 <button type="button" class="search-tab" role="tab" aria-selected="false" data-tab="order" onclick="switchTab('order')">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
-                    Nº do pedido
+                    Nº Pedido
                 </button>
             </div>
 
@@ -1070,7 +640,7 @@
                         type="text"
                         id="searchInput"
                         class="search-input"
-                        placeholder="Digite o telefone completo do comprador com DDD..."
+                        placeholder="Telefone completo do comprador com DDD..."
                         autocomplete="off"
                         inputmode="tel"
                     >
@@ -1112,8 +682,25 @@
             <div id="resultContent"></div>
         </section>
 
+        <!-- BLOCO INFORMATIVO PARA VOLTAR AO SITE PRINCIPAL -->
+        <aside class="store-cta-card" aria-label="Voltar para o site principal">
+            <div class="store-cta-info">
+                <div class="store-cta-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </div>
+                <div class="store-cta-text">
+                    <h3>Quer fazer um novo pedido ou ver novidades?</h3>
+                    <p>Volte para o site oficial da Mundo Carol e confira nossas cestas e presentes.</p>
+                </div>
+            </div>
+            <a href="https://www.mundocarol.com.br" class="store-cta-btn">
+                <span>Ir para www.mundocarol.com.br</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+        </aside>
+
         <footer class="site-footer">
-            <p>© 2026 Mundo Carol — Todos os direitos reservados</p>
+            <p>© 2026 <a href="https://www.mundocarol.com.br">Mundo Carol</a> — Todos os direitos reservados</p>
         </footer>
     </main>
 
@@ -1144,17 +731,17 @@
         // ÍCONES SVG
         // ============================================================
         const ICONS = {
-            clipboard: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`,
-            creditCard: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
-            settings: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-            box: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
-            truck: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
-            check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-            alert: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-            clock: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-            calendar: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-            pin: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
-            gift: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
+            clipboard: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`,
+            creditCard: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+            settings: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+            box: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+            truck: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+            check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+            alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+            clock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+            calendar: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+            pin: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+            gift: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
             lock: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
             refresh: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
             search: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
@@ -1175,54 +762,33 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Normalização padrão Brasil (+55, 0 na frente do DDD, traços, espaços, etc.)
         function normalizeBrPhone(phone) {
             if (!phone) return '';
             let digits = String(phone).replace(/\D/g, '');
-
-            // Remove DDI +55 apenas se vier acompanhado de 10 ou 11 dígitos (preserva DDD 55 do RS)
-            if (digits.length >= 12 && digits.startsWith('55')) {
-                digits = digits.slice(2);
-            }
-            // Remove zero à esquerda do DDD (ex: 011999999999 -> 11999999999)
-            if (digits.length >= 11 && digits.startsWith('0')) {
-                digits = digits.slice(1);
-            }
+            if (digits.length >= 12 && digits.startsWith('55')) digits = digits.slice(2);
+            if (digits.length >= 11 && digits.startsWith('0')) digits = digits.slice(1);
             return digits;
         }
 
-        // Comparação Brasil: exige 10 ou 11 dígitos, tolerando diferença do 9º dígito
         function phonesMatchBr(sheetPhone, queryPhoneDigits) {
             const p1 = normalizeBrPhone(sheetPhone);
             const p2 = normalizeBrPhone(queryPhoneDigits);
-
-            if (!p1 || !p2) return false;
-            if (p1.length < 10 || p2.length < 10) return false;
-
+            if (!p1 || !p2 || p1.length < 10 || p2.length < 10) return false;
             if (p1 === p2) return true;
-
             if (p1.length === 11 && p2.length === 10 && p1[2] === '9') {
                 return p1.slice(0, 2) === p2.slice(0, 2) && p1.slice(3) === p2.slice(2);
             }
             if (p2.length === 11 && p1.length === 10 && p2[2] === '9') {
                 return p2.slice(0, 2) === p1.slice(0, 2) && p2.slice(3) === p1.slice(2);
             }
-
             return false;
         }
 
-        // Comparação Internacional: aceita sem DDI/DDD (mínimo 7 dígitos), ignorando traços e espaços
         function phonesMatchIntl(sheetPhone, queryRaw) {
             const sheetDigits = String(sheetPhone || '').replace(/\D/g, '');
             const queryDigits = String(queryRaw || '').replace(/\D/g, '');
-
             if (sheetDigits.length < 7 || queryDigits.length < 7) return false;
-
-            if (sheetDigits === queryDigits) return true;
-            if (sheetDigits.endsWith(queryDigits)) return true;
-            if (queryDigits.endsWith(sheetDigits)) return true;
-
-            return false;
+            return sheetDigits === queryDigits || sheetDigits.endsWith(queryDigits) || queryDigits.endsWith(sheetDigits);
         }
 
         function formatPhoneInputBr(digits) {
@@ -1246,9 +812,7 @@
                 return '****';
             }
 
-            if (intlMode) {
-                return String(phone).trim();
-            }
+            if (intlMode) return String(phone).trim();
 
             const brClean = normalizeBrPhone(phone);
             if (brClean.length === 11) return `(${brClean.slice(0, 2)}) ${brClean.slice(2, 7)}-${brClean.slice(7)}`;
@@ -1270,15 +834,10 @@
             const middleParts = [];
             for (let i = 1; i < words.length - 1; i++) {
                 const word = words[i];
-                if (word.length > 3) {
-                    middleParts.push(word.charAt(0) + '*'.repeat(word.length - 2) + word.charAt(word.length - 1));
-                } else if (word.length === 3) {
-                    middleParts.push(word.charAt(0) + '**');
-                } else if (word.length === 2) {
-                    middleParts.push(word.charAt(0) + '*');
-                } else {
-                    middleParts.push(word);
-                }
+                if (word.length > 3) middleParts.push(word.charAt(0) + '*'.repeat(word.length - 2) + word.charAt(word.length - 1));
+                else if (word.length === 3) middleParts.push(word.charAt(0) + '**');
+                else if (word.length === 2) middleParts.push(word.charAt(0) + '*');
+                else middleParts.push(word);
             }
 
             return `${firstWord} ${middleParts.join(' ')} ${lastPart}`.replace(/\s+/g, ' ').trim();
@@ -1289,10 +848,7 @@
             const numero = (row[11] || '').trim();
             const bairro = (row[12] || '').trim();
             const cidade = (row[13] || '').trim();
-
-            if (!endereco && !bairro && !cidade) {
-                return 'Retirada na Loja';
-            }
+            if (!endereco && !bairro && !cidade) return 'Retirada na Loja';
 
             let full = endereco;
             if (numero) full += `, ${numero}`;
@@ -1303,18 +859,11 @@
 
         function normalizarTexto(texto) {
             if (!texto) return '';
-            return texto
-                .toLowerCase()
-                .trim()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/\s+/g, ' ');
+            return texto.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
         }
 
-        // Desconsidera quaisquer letras ou símbolos (ex: S87667 -> 87667)
         function normalizeOrderDigits(numStr) {
-            if (!numStr) return '';
-            return String(numStr).replace(/\D/g, '');
+            return numStr ? String(numStr).replace(/\D/g, '') : '';
         }
 
         // ============================================================
@@ -1331,8 +880,7 @@
                     const month = parseInt(parts[1], 10) - 1;
                     const year = parseInt(parts[2], 10);
                     if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
-                    const fullYear = year < 100 ? 2000 + year : year;
-                    return new Date(fullYear, month, day);
+                    return new Date(year < 100 ? 2000 + year : year, month, day);
                 }
             }
 
@@ -1340,20 +888,16 @@
                 const [y, m, d] = cleanDateStr.split('-').map(Number);
                 return new Date(y, m - 1, d);
             }
-
             return null;
         }
 
         function isWithinLast10Days(dateStr) {
             const eventDate = parseDate(dateStr);
             if (!eventDate) return false;
-
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-
             const limitDate = new Date(today);
             limitDate.setDate(limitDate.getDate() - 10);
-
             eventDate.setHours(0, 0, 0, 0);
             return eventDate.getTime() >= limitDate.getTime();
         }
@@ -1370,9 +914,7 @@
         }
 
         function extractTimeInfo(timeStr) {
-            if (!timeStr) {
-                return { display: 'Horário não informado', endTime: null, limiteStr: '' };
-            }
+            if (!timeStr) return { display: 'Horário não informado', endTime: null, limiteStr: '' };
 
             const rangeMatch = timeStr.match(/(\d{1,2})(?::(\d{2})|h(\d{2})?)\s*(?:às|as|a|-|–)\s*(\d{1,2})(?::(\d{2})|h(\d{2})?)/i);
             if (rangeMatch) {
@@ -1380,12 +922,9 @@
                 const startM = parseInt(rangeMatch[2] || rangeMatch[3] || '0', 10);
                 const endH = parseInt(rangeMatch[4], 10);
                 const endM = parseInt(rangeMatch[5] || rangeMatch[6] || '0', 10);
-
-                const startFmt = `${pad2(startH)}:${pad2(startM)}`;
                 const endFmt = `${pad2(endH)}:${pad2(endM)}`;
-
                 return {
-                    display: `${startFmt} às ${endFmt}`,
+                    display: `${pad2(startH)}:${pad2(startM)} às ${endFmt}`,
                     endTime: { hour: endH, minute: endM },
                     limiteStr: endFmt
                 };
@@ -1396,11 +935,7 @@
                 const h = parseInt(singleMatch[1], 10);
                 const m = parseInt(singleMatch[2] || singleMatch[3] || '0', 10);
                 const fmt = `${pad2(h)}:${pad2(m)}`;
-                return {
-                    display: fmt,
-                    endTime: { hour: h, minute: m },
-                    limiteStr: fmt
-                };
+                return { display: fmt, endTime: { hour: h, minute: m }, limiteStr: fmt };
             }
 
             return { display: timeStr.trim(), endTime: null, limiteStr: '' };
@@ -1410,7 +945,6 @@
             if (!endTimeObj) return false;
             const deliveryDate = parseDate(deliveryDateStr);
             if (!deliveryDate) return false;
-
             const deadline = new Date(deliveryDate);
             deadline.setHours(endTimeObj.hour, endTimeObj.minute + TOLERANCIA_MINUTOS, 0, 0);
             return Date.now() > deadline.getTime();
@@ -1475,7 +1009,6 @@
             else if (hasEntregador) activeIndex = 4;
             else if (hasMontador) activeIndex = 3;
             else if (hasImpressao) activeIndex = 2;
-            else activeIndex = 0;
 
             const steps = [
                 {
@@ -1493,7 +1026,7 @@
                 {
                     icon: ICONS.settings,
                     title: 'Em Produção',
-                    desc: prontoReached && !producaoReached ? 'Etapa concluída' : (activeIndex === 2 ? 'Preparando seu pedido agora' : (prontoReached ? 'Produção finalizada' : 'Na fila de preparação')),
+                    desc: prontoReached ? 'Produção finalizada' : (activeIndex === 2 ? 'Preparando seu pedido agora' : 'Na fila de preparação'),
                     state: prontoReached ? 'done' : (activeIndex === 2 ? 'active' : 'pending')
                 },
                 {
@@ -1511,19 +1044,9 @@
             ];
 
             if (hasProblema) {
-                steps.push({
-                    icon: ICONS.alert,
-                    title: 'Problema na Entrega',
-                    desc: 'Entrega pendente de reagendamento',
-                    state: 'error'
-                });
+                steps.push({ icon: ICONS.alert, title: 'Problema na Entrega', desc: 'Entrega pendente de reagendamento', state: 'error' });
             } else {
-                steps.push({
-                    icon: ICONS.check,
-                    title: 'Entrega Realizada',
-                    desc: isCompleted ? 'Pedido entregue com sucesso' : 'Aguardando confirmação',
-                    state: isCompleted ? 'done' : 'pending'
-                });
+                steps.push({ icon: ICONS.check, title: 'Entrega Realizada', desc: isCompleted ? 'Pedido entregue com sucesso' : 'Aguardando confirmação', state: isCompleted ? 'done' : 'pending' });
             }
 
             return steps;
@@ -1556,11 +1079,9 @@
         // ============================================================
         function showInlineError(msg) {
             const box = document.getElementById('inlineError');
-            const text = document.getElementById('inlineErrorText');
-            const input = document.getElementById('searchInput');
-            text.textContent = msg;
+            document.getElementById('inlineErrorText').textContent = msg;
             box.classList.add('visible');
-            input.classList.add('has-error');
+            document.getElementById('searchInput').classList.add('has-error');
         }
 
         function clearInlineError() {
@@ -1571,16 +1092,14 @@
         function updatePhoneUI() {
             const input = document.getElementById('searchInput');
             const hint = document.getElementById('searchHint');
-            const label = document.getElementById('intlLabel');
-
-            label.classList.toggle('checked', isInternational);
+            document.getElementById('intlLabel').classList.toggle('checked', isInternational);
 
             if (isInternational) {
-                input.placeholder = 'Digite seu número internacional (sem DDD/DDI)...';
+                input.placeholder = 'Número internacional (sem DDD/DDI)...';
                 input.setAttribute('inputmode', 'numeric');
                 hint.innerHTML = 'Digite os <strong>números do seu telefone internacional</strong>, sem precisar informar DDD ou código do país (mínimo 7 dígitos).';
             } else {
-                input.placeholder = 'Digite o telefone completo do comprador com DDD...';
+                input.placeholder = 'Telefone completo do comprador com DDD...';
                 input.setAttribute('inputmode', 'tel');
                 hint.innerHTML = 'Digite o <strong>telefone completo do comprador</strong> com DDD — com ou sem traços e espaços (ex: <strong>11999999999</strong>).';
             }
@@ -1589,16 +1108,9 @@
         function toggleInternational(checked) {
             isInternational = checked;
             clearInlineError();
-
             const input = document.getElementById('searchInput');
             const digits = input.value.replace(/\D/g, '');
-            if (isInternational) {
-                input.value = digits.slice(0, 15);
-            } else {
-                const brClean = normalizeBrPhone(digits).slice(0, 11);
-                input.value = formatPhoneInputBr(brClean);
-            }
-
+            input.value = isInternational ? digits.slice(0, 15) : formatPhoneInputBr(normalizeBrPhone(digits).slice(0, 11));
             updatePhoneUI();
             input.focus();
         }
@@ -1623,12 +1135,12 @@
                 updatePhoneUI();
             } else if (mode === 'name') {
                 intlRow.classList.add('hidden');
-                input.placeholder = 'Digite o nome completo do comprador...';
+                input.placeholder = 'Nome completo do comprador...';
                 input.setAttribute('inputmode', 'text');
                 hint.innerHTML = 'Informe <strong>nome e sobrenome completos do comprador</strong> (ex: <strong>Maria Silva</strong>).';
             } else {
                 intlRow.classList.add('hidden');
-                input.placeholder = 'Digite apenas os números do pedido (ex: 87667)...';
+                input.placeholder = 'Apenas os números do pedido (ex: 87667)...';
                 input.setAttribute('inputmode', 'numeric');
                 hint.innerHTML = 'Digite <strong>apenas os números</strong> do pedido do comprador — letras como "S" são ignoradas automaticamente.';
             }
@@ -1639,16 +1151,11 @@
 
         document.getElementById('searchInput').addEventListener('input', function () {
             clearInlineError();
-
             if (searchMode === 'phone') {
-                if (isInternational) {
-                    this.value = this.value.replace(/\D/g, '').slice(0, 15);
-                } else {
-                    const clean = normalizeBrPhone(this.value).slice(0, 11);
-                    this.value = formatPhoneInputBr(clean);
-                }
+                this.value = isInternational
+                    ? this.value.replace(/\D/g, '').slice(0, 15)
+                    : formatPhoneInputBr(normalizeBrPhone(this.value).slice(0, 11));
             } else if (searchMode === 'order') {
-                // Remove qualquer letra ou símbolo (ex: S87667 -> 87667)
                 this.value = normalizeOrderDigits(this.value);
             }
         });
@@ -1680,15 +1187,13 @@
             if (searchMode === 'phone') {
                 if (isInternational) {
                     const cleanIntl = rawQuery.replace(/\D/g, '');
-                    const isRepeated = /^(\d)\1+$/.test(cleanIntl);
-                    if (cleanIntl.length < 7 || cleanIntl.length > 15 || isRepeated) {
+                    if (cleanIntl.length < 7 || cleanIntl.length > 15 || /^(\d)\1+$/.test(cleanIntl)) {
                         showInlineError('Digite um número internacional válido com pelo menos 7 dígitos.');
                         return;
                     }
                 } else {
                     const cleanBr = normalizeBrPhone(rawQuery);
-                    const isRepeated = /^(\d)\1+$/.test(cleanBr);
-                    if (cleanBr.length < 10 || cleanBr.length > 11 || isRepeated) {
+                    if (cleanBr.length < 10 || cleanBr.length > 11 || /^(\d)\1+$/.test(cleanBr)) {
                         showInlineError('Por segurança, informe o telefone completo do comprador com DDD (10 ou 11 dígitos).');
                         return;
                     }
@@ -1700,8 +1205,7 @@
                     return;
                 }
             } else if (searchMode === 'order') {
-                const cleanOrder = normalizeOrderDigits(rawQuery);
-                if (!cleanOrder) {
+                if (!normalizeOrderDigits(rawQuery)) {
                     showInlineError('Digite apenas os números do pedido (sem letras).');
                     return;
                 }
@@ -1712,9 +1216,7 @@
             lastConfirmedIntl = isInternational;
 
             setLoading(true);
-            if (!isDataLoaded) {
-                await fetchOrders();
-            }
+            if (!isDataLoaded) await fetchOrders();
             setLoading(false);
 
             if (loadError && !isDataLoaded) {
@@ -1728,8 +1230,7 @@
         function setLoading(active) {
             const loadingArea = document.getElementById('loadingArea');
             const resultArea = document.getElementById('resultArea');
-            const btn = document.getElementById('searchBtn');
-            btn.disabled = active;
+            document.getElementById('searchBtn').disabled = active;
 
             if (active) {
                 loadingArea.classList.add('active');
@@ -1782,10 +1283,7 @@
             if (btn) btn.classList.add('spinning');
             await fetchOrders();
             if (btn) btn.classList.remove('spinning');
-
-            if (lastConfirmedQuery) {
-                executeSearch(lastConfirmedQuery, lastConfirmedMode, lastConfirmedIntl, false);
-            }
+            if (lastConfirmedQuery) executeSearch(lastConfirmedQuery, lastConfirmedMode, lastConfirmedIntl, false);
         }
 
         // ============================================================
@@ -1793,8 +1291,7 @@
         // ============================================================
         function renderConnectionError() {
             const resultArea = document.getElementById('resultArea');
-            const content = document.getElementById('resultContent');
-            content.innerHTML = `
+            document.getElementById('resultContent').innerHTML = `
                 <div class="state-card">
                     <div class="state-icon">${ICONS.alert}</div>
                     <h3>Não foi possível conectar ao sistema</h3>
@@ -1806,44 +1303,27 @@
 
         function renderNotFound(query, mode, intlMode, shouldScroll) {
             const resultArea = document.getElementById('resultArea');
-            const content = document.getElementById('resultContent');
-
             let modeLabel = 'número do pedido';
-            if (mode === 'phone') {
-                modeLabel = intlMode ? 'número internacional do comprador' : 'telefone completo do comprador com DDD';
-            } else if (mode === 'name') {
-                modeLabel = 'nome completo do comprador';
-            }
+            if (mode === 'phone') modeLabel = intlMode ? 'número internacional do comprador' : 'telefone completo do comprador com DDD';
+            else if (mode === 'name') modeLabel = 'nome completo do comprador';
 
-            content.innerHTML = `
+            document.getElementById('resultContent').innerHTML = `
                 <div class="state-card">
                     <div class="state-icon">${ICONS.search}</div>
                     <h3>Nenhum pedido encontrado</h3>
                     <p>Não localizamos pedidos para <strong>"${escapeHTML(query)}"</strong>.</p>
-                    <p class="sub-note">
-                        Verifique se o ${modeLabel} está correto.
-                        Apenas pedidos dos últimos 10 dias ficam disponíveis para consulta.
-                    </p>
+                    <p class="sub-note">Verifique se o ${modeLabel} está correto. Apenas pedidos dos últimos 10 dias ficam disponíveis para consulta.</p>
                 </div>
             `;
-
             resultArea.classList.add('active');
-            if (shouldScroll) {
-                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            if (shouldScroll) resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function renderOrders(orders, mode, intlMode, shouldScroll) {
             const resultArea = document.getElementById('resultArea');
-            const content = document.getElementById('resultContent');
-
             const showFullPhone = (mode === 'phone');
+            const updatedTimeStr = lastUpdatedAt ? `${pad2(lastUpdatedAt.getHours())}:${pad2(lastUpdatedAt.getMinutes())}` : '--:--';
 
-            const updatedTimeStr = lastUpdatedAt
-                ? `${pad2(lastUpdatedAt.getHours())}:${pad2(lastUpdatedAt.getMinutes())}`
-                : '--:--';
-
-            // Agrupa por dígitos do nº do pedido para identificar múltiplas entregas no mesmo pedido
             const orderNumberTotals = {};
             orders.forEach(o => {
                 const key = normalizeOrderDigits(o.orderNumber);
@@ -1894,15 +1374,13 @@
 
                 if (hasEntregador) {
                     if (entregadorField.includes(' - ')) {
-                        const parts = entregadorField.split(' - ');
-                        const restante = parts.slice(1).join(' - ').trim();
+                        const restante = entregadorField.split(' - ').slice(1).join(' - ').trim();
 
                         if (restante.includes('(Problema)') || restante.includes('Problema:')) {
                             hasProblema = true;
                             statusText = 'Problema na Entrega';
                             statusClass = 'status-problem';
                             const problemaLimpo = restante.replace(' (Problema)', '').replace('Problema: ', '').trim();
-
                             outcomeHtml = `
                                 <div class="outcome-box problem">
                                     <div class="outcome-icon">${ICONS.alert}</div>
@@ -1918,32 +1396,25 @@
                             statusText = 'Entrega Concluída';
                             statusClass = 'status-completed';
                             const match = restante.match(/^([^\d]+)\s*(\d{1,2}:\d{2})/);
-
-                            if (match) {
-                                const quemRecebeu = match[1].trim();
-                                const horario = match[2];
-                                outcomeHtml = `
-                                    <div class="outcome-box success">
-                                        <div class="outcome-icon">${ICONS.check}</div>
-                                        <div class="outcome-content">
-                                            <h4>Entrega realizada com sucesso!</h4>
-                                            <p><strong>Recebido por:</strong> ${escapeHTML(quemRecebeu)} &bull; <strong>Horário:</strong> ${escapeHTML(horario)}</p>
-                                            <p>Obrigado pela preferência!</p>
-                                        </div>
+                            outcomeHtml = match ? `
+                                <div class="outcome-box success">
+                                    <div class="outcome-icon">${ICONS.check}</div>
+                                    <div class="outcome-content">
+                                        <h4>Entrega realizada com sucesso!</h4>
+                                        <p><strong>Recebido por:</strong> ${escapeHTML(match[1].trim())} &bull; <strong>Horário:</strong> ${escapeHTML(match[2])}</p>
+                                        <p>Obrigado pela preferência!</p>
                                     </div>
-                                `;
-                            } else {
-                                outcomeHtml = `
-                                    <div class="outcome-box success">
-                                        <div class="outcome-icon">${ICONS.check}</div>
-                                        <div class="outcome-content">
-                                            <h4>Entrega realizada com sucesso!</h4>
-                                            <p>${escapeHTML(restante)}</p>
-                                            <p>Obrigado pela preferência!</p>
-                                        </div>
+                                </div>
+                            ` : `
+                                <div class="outcome-box success">
+                                    <div class="outcome-icon">${ICONS.check}</div>
+                                    <div class="outcome-content">
+                                        <h4>Entrega realizada com sucesso!</h4>
+                                        <p>${escapeHTML(restante)}</p>
+                                        <p>Obrigado pela preferência!</p>
                                     </div>
-                                `;
-                            }
+                                </div>
+                            `;
                         }
                     } else if (isExpired) {
                         isCompleted = true;
@@ -2019,9 +1490,8 @@
                     const msgText = orderNumber
                         ? `Olá! Gostaria de informações sobre o pedido #${orderNumber} (Comprador: ${order.name}).`
                         : `Olá! Gostaria de informações sobre o pedido de ${order.name}.`;
-                    const waUrl = `https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msgText)}`;
                     whatsappButtonHtml = `
-                        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="whatsapp-btn">
+                        <a href="https://wa.me/${WHATSAPP_ATENDIMENTO}?text=${encodeURIComponent(msgText)}" target="_blank" rel="noopener noreferrer" class="whatsapp-btn">
                             ${ICONS.whatsapp}
                             <span>Falar com o atendimento</span>
                         </a>
@@ -2029,7 +1499,7 @@
                 }
 
                 const maskedPhoneBadge = !showFullPhone
-                    ? `<span class="masked-tag">${ICONS.lock} Telefone do comprador protegido</span>`
+                    ? `<span class="masked-tag">${ICONS.lock} Telefone protegido</span>`
                     : '';
 
                 return `
@@ -2066,11 +1536,11 @@
                                     <div class="detail-value">${escapeHTML(product)}</div>
                                 </div>
                                 <div class="detail-item">
-                                    <div class="detail-label">${ICONS.calendar} Data da entrega</div>
+                                    <div class="detail-label">${ICONS.calendar} Data</div>
                                     <div class="detail-value">${escapeHTML(deliveryDate)}${diaSemana ? ` &bull; ${escapeHTML(diaSemana)}` : ''}</div>
                                 </div>
                                 <div class="detail-item">
-                                    <div class="detail-label">${ICONS.clock} Janela de horário</div>
+                                    <div class="detail-label">${ICONS.clock} Horário</div>
                                     <div class="detail-value">${escapeHTML(timeInfo.display)}</div>
                                 </div>
                                 <div class="detail-item full">
@@ -2094,7 +1564,7 @@
                 `;
             }).join('');
 
-            content.innerHTML = `
+            document.getElementById('resultContent').innerHTML = `
                 <div class="results-toolbar">
                     <div class="results-count">
                         <strong>${orders.length}</strong> ${orders.length === 1 ? 'entrega encontrada' : 'entregas encontradas'}
@@ -2108,15 +1578,11 @@
                     </div>
                 </div>
                 ${splitBannerHtml}
-                <div class="orders-list">
-                    ${cardsHtml}
-                </div>
+                <div class="orders-list">${cardsHtml}</div>
             `;
 
             resultArea.classList.add('active');
-            if (shouldScroll) {
-                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            if (shouldScroll) resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         // ============================================================
@@ -2139,8 +1605,7 @@
                     toggleInternational(true);
                     document.getElementById('searchInput').value = paramTel.replace(/\D/g, '').slice(0, 15);
                 } else {
-                    const digits = normalizeBrPhone(paramTel);
-                    document.getElementById('searchInput').value = formatPhoneInputBr(digits);
+                    document.getElementById('searchInput').value = formatPhoneInputBr(normalizeBrPhone(paramTel));
                 }
                 handleSearchSubmit();
             } else if (paramPedido) {
